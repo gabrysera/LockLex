@@ -1,0 +1,12 @@
+.DS_Store
+.idea/
+.gradle/
+**/build/
+local.properties
+*.iml
+*.xcodeproj/
+**/xcuserdata/
+DerivedData/
+*.apk
+*.ipa
+__pycache__/

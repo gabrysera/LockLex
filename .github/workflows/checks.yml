@@ -1,0 +1,11 @@
+name: Deck checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  deck-checks:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/test_decks.py
+      - run: swiftc ios/LockLex/Deck.swift ios/Tests/main.swift -o /tmp/locklex-deck-test && /tmp/locklex-deck-test
