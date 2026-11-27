@@ -1,7 +1,7 @@
 # Product requirements — v0.1
 
 ## Goal
-Passive language exposure, every time a person sees their lock screen. No need to open a learning app every day.
+Passive language exposure every time a person wakes their locked phone, before entering a passcode or authenticating. No unlocking or opening the app required to read the vocabulary. The system passcode keypad itself is outside app control and may obscure the wallpaper.
 
 ## MVP (in scope)
 - Android and iOS phones; full lock screen wallpaper, not a widget.
@@ -23,7 +23,7 @@ A JSON object: `schemaVersion` (1), `id` (stable string), `language`, `languageC
 ## Acceptance criteria (device tests pending)
 - Fresh install works in airplane mode and displays Georgian Level 1.
 - The same local date yields the same cards; next day selects a new batch for the provided 30-card deck, and all cards appear within three days.
-- The app previews ten readable cards with matching meanings, and system wallpaper shows the same batch on the full lock screen.
+- The app previews ten readable cards with matching meanings, and the system wallpaper shows the same batch on the illuminated full lock screen while the phone remains locked, before authentication. Verify with a passcode enabled and without completing biometric authentication.
 - Android home-screen wallpaper remains unchanged; periodic work survives app closure and normal reboot, subject to system limitations; disable cancels future work.
 - iOS shortcut returns an image without opening the app, user can set lock screen only, and an unattended automation runs successfully while locked on tested devices.
 - Test multiple phone sizes, Georgian glyph coverage, cropping, system clock/notifications, local-date changes and denied wallpaper access.

@@ -1,6 +1,6 @@
 # LockLex
 
-Learn a language every time you unlock your phone. LockLex turns a deck of vocabulary, short sentences and numbers into a full-screen lock-screen wallpaper, refreshing the selection daily. No widgets, accounts, ads, backend, or Anki installation required.
+Learn a language every time you look at your locked phone — no unlocking required. LockLex turns a deck of vocabulary, short sentences and numbers into a full-screen lock-screen wallpaper, refreshing the selection daily. No widgets, accounts, ads, backend, or Anki installation required.
 
 **Status:** early source prototype (0.1.0). Native phone builds and wallpaper automation have not yet been validated on physical devices.
 
@@ -29,7 +29,7 @@ The first deck contains 30 cards (greetings, numbers 1–10, and everyday expres
 - `cd ios && xcodegen generate` then open `LockLex.xcodeproj`. Select your signing team and change the placeholder bundle identifier if required. Run on a physical iPhone.
 - Open LockLex once and select a deck. In Shortcuts, create a **Time of Day** personal automation (e.g. 07:00, daily, Run Immediately). Add **Get Daily Wallpaper** from LockLex, then **Set Wallpaper Photo**, passing the generated image into it. Select the desired lock screen and turn off preview if available. Run the shortcut manually once to grant permissions and verify the result.
 - To stop rotation, disable/delete the automation in Shortcuts. iOS does not allow the app to silently set the system wallpaper itself. Action names/options and locked-device behavior must be checked on the actual iOS version.
-- The wallpaper has generous clock and bottom margins, but notifications, cropping, different clock styles and device sizes can obscure cards. Tune on physical phones.
+- The vocabulary is intended to be readable on the illuminated lock screen before authentication. The system passcode keypad may blur or cover the wallpaper; LockLex cannot modify the authentication interface. The wallpaper has generous clock and bottom margins, but notifications, cropping, different clock styles and device sizes can obscure cards. Tune on physical phones.
 
 ## Architecture
 
