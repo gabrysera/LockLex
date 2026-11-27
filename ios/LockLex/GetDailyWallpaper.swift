@@ -8,10 +8,14 @@ struct GetDailyWallpaper: AppIntent {
     static var openAppWhenRun = false
 
     @MainActor func perform() async throws -> some IntentResult & ReturnsValue<IntentFile> {
+        return .result(value: try Self.wallpaperFile())
+    }
+
+    @MainActor static func wallpaperFile(date: Date = Date()) throws -> IntentFile {
         let deck = try Deck.selected()
-        guard let data = Wallpaper.render(deck).pngData() else {
+        guard let data = Wallpaper.render(deck, date: date).pngData() else {
             throw NSError(domain: "LockLex", code: 2, userInfo: [NSLocalizedDescriptionKey: "Could not render wallpaper."])
         }
-        return .result(value: IntentFile(data: data, filename: "locklex.png", type: .png))
+        return IntentFile(data: data, filename: "locklex.png", type: .png)
     }
 }

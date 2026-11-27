@@ -2,10 +2,9 @@ import UIKit
 
 @MainActor enum Wallpaper {
     // Conservative margins for the clock, notifications and bottom controls.
-    static func render(_ deck: Deck, date: Date = Date()) -> UIImage {
-        let bounds = UIScreen.main.bounds
+    static func render(_ deck: Deck, date: Date = Date(), screenSize: CGSize = UIScreen.main.bounds.size) -> UIImage {
         let width: CGFloat = 1080
-        let height = width * max(bounds.height / max(bounds.width, 1), 1.8)
+        let height = width * max(screenSize.height / max(screenSize.width, 1), 1.8)
         let size = CGSize(width: width, height: height)
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1

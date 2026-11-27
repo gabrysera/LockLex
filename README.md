@@ -50,7 +50,7 @@ swiftc ios/LockLex/Deck.swift ios/Tests/main.swift -o /tmp/locklex-deck-test
 /tmp/locklex-deck-test
 ```
 
-Run these from the repository root. Full Android/iOS builds, device tests and automation setup are still required.
+Run these from the repository root. For automated iOS compilation, XCTest, simulator screenshots and sample wallpapers, see [iOS testing](docs/IOS_TESTING.md) and the [Actions workflow](https://github.com/gabrysera/LockLex/actions/workflows/ios.yml). Native Android builds and real-device wallpaper automation still need verification.
 
 ## Roadmap
 

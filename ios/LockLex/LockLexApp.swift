@@ -24,12 +24,16 @@ struct ContentView: View {
                         })) {
                             ForEach(languages, id: \.self) { Text($0).tag($0) }
                         }
+                        .accessibilityIdentifier("languagePicker")
                         Picker("Level", selection: $deckID) {
                             ForEach(decks.filter { $0.language == selected.language }) { Text("Level \($0.level)").tag($0.id) }
                         }
+                        .accessibilityIdentifier("levelPicker")
                         Image(uiImage: Wallpaper.render(selected, date: date))
                             .resizable().scaledToFit().frame(maxHeight: 450)
                             .frame(maxWidth: .infinity).clipShape(RoundedRectangle(cornerRadius: 16))
+                            .accessibilityLabel("Today's wallpaper preview")
+                            .accessibilityIdentifier("wallpaperPreview")
                         Text("Automatic lock screen setup").font(.headline)
                         Text("In Shortcuts, create a daily automation that runs immediately. Add LockLex's Get Daily Wallpaper action, then Set Wallpaper Photo. Choose your Lock Screen and disable preview if available.")
                             .font(.subheadline)
