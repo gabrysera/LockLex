@@ -31,6 +31,10 @@ The first deck contains 30 cards (greetings, numbers 1–10, and everyday expres
 - To stop rotation, disable/delete the automation in Shortcuts. iOS does not allow the app to silently set the system wallpaper itself. Action names/options and locked-device behavior must be checked on the actual iOS version.
 - The vocabulary is intended to be readable on the illuminated lock screen before authentication. The system passcode keypad may blur or cover the wallpaper; LockLex cannot modify the authentication interface. The wallpaper has generous clock and bottom margins, but notifications, cropping, different clock styles and device sizes can obscure cards. Tune on physical phones.
 
+## App icon
+
+Both platforms use the same artwork in [`icon.png`](icon.png). XcodeGen prepares the 1024 × 1024 opaque iOS asset automatically; Gradle generates five Android launcher icon densities during each build. To update the icon, replace the shared PNG and rebuild. On iOS, regenerate the Xcode project first.
+
 ## Architecture
 
 ```

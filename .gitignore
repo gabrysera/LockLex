@@ -10,3 +10,6 @@ DerivedData/
 *.apk
 *.ipa
 __pycache__/
+
+# Generated from the shared icon.png by XcodeGen
+ios/LockLex/Assets.xcassets/AppIcon.appiconset/AppIcon.png

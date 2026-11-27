@@ -3,12 +3,14 @@ on:
   push:
     paths:
       - 'ios/**'
+      - 'icon.png'
       - 'decks/**'
       - 'tests/**'
       - '.github/workflows/ios.yml'
   pull_request:
     paths:
       - 'ios/**'
+      - 'icon.png'
       - 'decks/**'
       - 'tests/**'
       - '.github/workflows/ios.yml'

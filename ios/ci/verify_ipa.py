@@ -23,6 +23,11 @@ def validate(path):
             raise ValueError("Expected an application bundle")
         if "iPhoneOS" not in plist.get("CFBundleSupportedPlatforms", []):
             raise ValueError("Expected a physical-device build, not a simulator build")
+        primary_icon = plist.get("CFBundleIcons", {}).get("CFBundlePrimaryIcon", {})
+        if not primary_icon.get("CFBundleIconFiles") and not primary_icon.get("CFBundleIconName"):
+            raise ValueError("Missing compiled app icon metadata")
+        if prefix + "Assets.car" not in names:
+            raise ValueError("Missing compiled asset catalog")
         executable = prefix + plist["CFBundleExecutable"]
         if executable not in names or archive.getinfo(executable).file_size == 0:
             raise ValueError("Missing application executable")

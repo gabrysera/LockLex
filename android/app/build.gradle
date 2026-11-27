@@ -1,3 +1,12 @@
+import java.awt.RenderingHints
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.tasks.InputFile
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.TaskAction
+
 plugins { id 'com.android.application' }
 android {
     namespace 'org.locklex.app'
@@ -16,3 +25,41 @@ android {
     }
 }
 dependencies { implementation 'androidx.work:work-runtime:2.10.0' }
+
+abstract class GenerateLauncherIcons extends DefaultTask {
+    @InputFile abstract RegularFileProperty getArtwork()
+    @OutputDirectory abstract DirectoryProperty getOutputDirectory()
+
+    @TaskAction
+    void generate() {
+        def source = ImageIO.read(artwork.get().asFile)
+        if (source == null || source.width != source.height) {
+            throw new GradleException('icon.png must be a readable square image')
+        }
+        def root = outputDirectory.get().asFile
+        ['mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192].each { density, size ->
+            def directory = new File(root, "mipmap-${density}")
+            directory.mkdirs()
+            def icon = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB)
+            def graphics = icon.createGraphics()
+            try {
+                graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+                graphics.drawImage(source, 0, 0, size, size, null)
+            } finally {
+                graphics.dispose()
+            }
+            if (!ImageIO.write(icon, 'png', new File(directory, 'ic_launcher.png'))) {
+                throw new GradleException("Could not write launcher icon: ${density}")
+            }
+        }
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def task = tasks.register("generate${variant.name.capitalize()}LauncherIcons", GenerateLauncherIcons) {
+            artwork.set(rootProject.layout.projectDirectory.file('../icon.png'))
+        }
+        variant.sources.res.addGeneratedSourceDirectory(task) { it.outputDirectory }
+    }
+}
