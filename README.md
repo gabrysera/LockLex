@@ -17,6 +17,7 @@ The first deck contains 30 cards (greetings, numbers 1–10, and everyday expres
 
 ### Android
 
+- **Download a test APK** from [Android Actions](https://github.com/gabrysera/LockLex/actions/workflows/android.yml): open a successful run and download **LockLex-Android-build**. See [Android testing](docs/ANDROID_TESTING.md) for installation, emulator coverage and signing limitations.
 - Android Studio, JDK 17, Android SDK 35, Gradle 8.9 (AGP 8.7.3).
 - Open `android/` in Android Studio, sync Gradle and run on a device (Android 8.0+).
 - No Gradle wrapper is included yet; if Gradle 8.9 is installed, run `cd android && gradle wrapper --gradle-version 8.9`, then `./gradlew assembleDebug`.
@@ -55,7 +56,7 @@ swiftc ios/LockLex/Deck.swift ios/Tests/main.swift -o /tmp/locklex-deck-test
 /tmp/locklex-deck-test
 ```
 
-Run these from the repository root. For automated iOS compilation, XCTest, simulator screenshots and sample wallpapers, see [iOS testing](docs/IOS_TESTING.md) and the [Actions workflow](https://github.com/gabrysera/LockLex/actions/workflows/ios.yml). Native Android builds and real-device wallpaper automation still need verification.
+Run these from the repository root. For automated iOS compilation, XCTest, simulator screenshots and sample wallpapers, see [iOS testing](docs/IOS_TESTING.md) and the [Actions workflow](https://github.com/gabrysera/LockLex/actions/workflows/ios.yml). For automated Android APK/AAB builds and instrumented emulator tests, see [Android testing](docs/ANDROID_TESTING.md). Real-device wallpaper automation still needs verification.
 
 ## Roadmap
 

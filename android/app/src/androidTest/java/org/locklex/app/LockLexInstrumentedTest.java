@@ -1,0 +1,197 @@
+package org.locklex.app;
+
+import android.app.WallpaperManager;
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.graphics.drawable.Drawable;
+import android.os.SystemClock;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.Spinner;
+import android.widget.TextView;
+import androidx.test.core.app.ActivityScenario;
+import androidx.test.core.app.ApplicationProvider;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+import androidx.work.WorkInfo;
+import androidx.work.WorkManager;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import static org.junit.Assert.*;
+
+@RunWith(AndroidJUnit4.class)
+public class LockLexInstrumentedTest {
+    private Context context;
+    private static final LocalDate DATE = LocalDate.of(2026, 1, 1);
+
+    @Before public void reset() throws Exception {
+        context = ApplicationProvider.getApplicationContext();
+        WorkManager.getInstance(context).cancelUniqueWork(DailyWorker.NAME)
+            .getResult().get(15, TimeUnit.SECONDS);
+        assertTrue(context.getSharedPreferences("locklex", 0).edit().clear().commit());
+    }
+
+    @After public void cleanup() throws Exception {
+        if (context == null) return;
+        context.getSharedPreferences("locklex", 0).edit().clear().commit();
+        WorkManager.getInstance(context).cancelUniqueWork(DailyWorker.NAME)
+            .getResult().get(15, TimeUnit.SECONDS);
+    }
+
+    private static Set<String> ids(List<Deck.Card> cards) {
+        return cards.stream().map(Deck.Card::id).collect(Collectors.toSet());
+    }
+
+    @Test public void bundledDeckAndThirtyDayRotation() throws Exception {
+        Deck deck = Deck.selected(context);
+        assertEquals("ka-1", deck.id);
+        assertEquals(30, deck.cards.size());
+        for (Deck.Card card : deck.cards) {
+            assertFalse(card.front().isEmpty());
+            assertFalse(card.back().isEmpty());
+            assertFalse(card.reading().isEmpty());
+        }
+        for (int day = 0; day < 30; day++) {
+            LocalDate date = DATE.plusDays(day);
+            List<Deck.Card> today = deck.daily(date);
+            assertEquals(10, today.size());
+            assertEquals(10, ids(today).size());
+            assertEquals(today, deck.daily(date));
+            assertEquals(today, deck.daily(date.plusDays(3)));
+            Set<String> cycle = new HashSet<>();
+            for (int offset = 0; offset < 3; offset++) cycle.addAll(ids(deck.daily(date.plusDays(offset))));
+            assertEquals(ids(deck.cards), cycle);
+        }
+        context.getSharedPreferences("locklex", 0).edit().putString("deckID", "unknown").commit();
+        assertEquals("ka-1", Deck.selected(context).id);
+    }
+
+    @Test public void wallpaperIsNonblankAndChangesDaily() throws Exception {
+        Deck deck = Deck.selected(context);
+        Bitmap first = null;
+        try {
+            for (int day = 0; day < 3; day++) {
+                Bitmap bitmap = Wallpaper.render(context, deck, DATE.plusDays(day));
+                try {
+                    assertEquals(1080, bitmap.getWidth());
+                    assertTrue(bitmap.getHeight() >= 1944);
+                    int background = Color.rgb(14, 19, 26);
+                    int ink = 0;
+                    for (int y = 0; y < bitmap.getHeight(); y += 4)
+                        for (int x = 0; x < bitmap.getWidth(); x += 4)
+                            if (bitmap.getPixel(x, y) != background) ink++;
+                    assertTrue("Wallpaper must contain visible text pixels", ink > 100);
+                    if (first != null) assertFalse("Different days must render differently", first.sameAs(bitmap));
+                    try (FileOutputStream stream = new FileOutputStream(new File(context.getFilesDir(), "wallpaper-day-" + day + ".png"))) {
+                        assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream));
+                    }
+                    if (first == null) first = bitmap;
+                } finally {
+                    if (bitmap != first) bitmap.recycle();
+                }
+            }
+        } finally {
+            if (first != null) first.recycle();
+        }
+    }
+
+    @Test public void launcherIconIsPackaged() throws Exception {
+        Drawable icon = context.getPackageManager().getApplicationIcon(context.getPackageName());
+        assertNotNull(icon);
+        assertEquals(R.mipmap.ic_launcher, context.getApplicationInfo().icon);
+    }
+
+    @Test public void enableAndStopRotationAndKeepHomeWallpaper() throws Exception {
+        WallpaperManager manager = WallpaperManager.getInstance(context);
+        assertTrue("CI emulator must support wallpaper", manager.isWallpaperSupported());
+        assertTrue("CI emulator must allow wallpaper changes", manager.isSetWallpaperAllowed());
+        int homeBefore = manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM);
+        int lockBefore = manager.getWallpaperId(WallpaperManager.FLAG_LOCK);
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            awaitUi(scenario, root -> {
+                View image = find(root, v -> v instanceof ImageView && ((ImageView)v).getDrawable() != null);
+                View language = find(root, v -> v instanceof Spinner && "Georgian".equals(((Spinner)v).getSelectedItem()));
+                View level = find(root, v -> v instanceof Spinner && "Level 1".equals(((Spinner)v).getSelectedItem()));
+                return image != null && language != null && level != null;
+            }, "Initial preview and selectors");
+            click(scenario, "Apply & enable daily rotation");
+            awaitUi(scenario, root -> hasText(root, "Daily rotation enabled. Android may delay updates to save battery."), "Enable succeeded");
+            assertTrue(context.getSharedPreferences("locklex", 0).getBoolean("enabled", false));
+            assertEquals("Home wallpaper must not change", homeBefore, manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM));
+            int lockAfter = manager.getWallpaperId(WallpaperManager.FLAG_LOCK);
+            assertTrue("Lock wallpaper must be set", lockAfter > 0);
+            assertNotEquals("Lock wallpaper must change", lockBefore, lockAfter);
+            awaitWork(true);
+            scenario.recreate();
+            awaitUi(scenario, root -> hasText(root, "Daily rotation enabled."), "Enabled state survives recreation");
+            click(scenario, "Stop daily rotation");
+            awaitUi(scenario, root -> hasText(root, "Daily rotation stopped. Existing wallpaper is unchanged."), "Stop succeeded");
+            assertFalse(context.getSharedPreferences("locklex", 0).getBoolean("enabled", false));
+            awaitWork(false);
+            assertEquals(lockAfter, manager.getWallpaperId(WallpaperManager.FLAG_LOCK));
+        }
+    }
+
+    private void awaitWork(boolean active) throws Exception {
+        long deadline = SystemClock.elapsedRealtime() + 20000;
+        while (SystemClock.elapsedRealtime() < deadline) {
+            List<WorkInfo> work = WorkManager.getInstance(context).getWorkInfosForUniqueWork(DailyWorker.NAME).get(5, TimeUnit.SECONDS);
+            boolean live = work.stream().anyMatch(w -> !w.getState().isFinished());
+            if (live == active) return;
+            SystemClock.sleep(200);
+        }
+        fail("Unexpected WorkManager active state: " + active);
+    }
+
+    private static View find(View view, Predicate<View> condition) {
+        if (condition.test(view)) return view;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup)view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View result = find(group.getChildAt(i), condition);
+                if (result != null) return result;
+            }
+        }
+        return null;
+    }
+
+    private static boolean hasText(View root, String text) {
+        return find(root, v -> v instanceof TextView && text.contentEquals(((TextView)v).getText())) != null;
+    }
+
+    private static void click(ActivityScenario<MainActivity> scenario, String text) {
+        scenario.onActivity(activity -> {
+            View button = find(activity.getWindow().getDecorView(), v -> v instanceof Button && text.contentEquals(((Button)v).getText()));
+            assertNotNull("Missing button: " + text, button);
+            assertTrue("Disabled button: " + text, button.isEnabled());
+            assertTrue(button.performClick());
+        });
+    }
+
+    private static void awaitUi(ActivityScenario<MainActivity> scenario, Predicate<View> condition, String label) {
+        long deadline = SystemClock.elapsedRealtime() + 30000;
+        while (SystemClock.elapsedRealtime() < deadline) {
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+            AtomicBoolean found = new AtomicBoolean();
+            scenario.onActivity(activity -> found.set(condition.test(activity.getWindow().getDecorView())));
+            if (found.get()) return;
+            SystemClock.sleep(200);
+        }
+        fail("Timed out: " + label);
+    }
+}
