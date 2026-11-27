@@ -102,6 +102,28 @@ jobs:
           xcodebuild build -project ios/LockLex.xcodeproj -scheme LockLex -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/locklex-device-derived" \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/locklex-device/build.log"
+      - name: Package and validate unsigned IPA
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/locklex-device-derived/Build/Products/Release-iphoneos/LockLex.app"
+          stage="$(mktemp -d)"
+          trap 'rm -rf "$stage"' EXIT
+          out="$RUNNER_TEMP/locklex-ipa"
+          mkdir -p "$stage/Payload" "$out"
+          test -d "$app"
+          ditto "$app" "$stage/Payload/LockLex.app"
+          xcrun lipo -verify_arch arm64 "$stage/Payload/LockLex.app/LockLex"
+          ditto -c -k --keepParent "$stage/Payload" "$out/LockLex.ipa"
+          python3 ios/ci/verify_ipa.py "$out/LockLex.ipa"
+          cd "$out"
+          shasum -a 256 LockLex.ipa > LockLex.ipa.sha256
+      - name: Upload unsigned IPA for sideloading
+        uses: actions/upload-artifact@v4
+        with:
+          name: LockLex-iOS-unsigned
+          path: ${{ runner.temp }}/locklex-ipa/
+          if-no-files-found: error
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         if: always()
         with:

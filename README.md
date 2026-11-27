@@ -24,6 +24,7 @@ The first deck contains 30 cards (greetings, numbers 1–10, and everyday expres
 
 ### iOS
 
+- **Try on your iPhone without a paid developer account:** download the unsigned IPA from the [iOS Actions workflow](https://github.com/gabrysera/LockLex/actions/workflows/ios.yml) and sign/install using a sideloading tool. See [installation instructions](docs/IOS_SIDELOADING.md). Real-device installation is not yet verified.
 - macOS, Xcode 15+ (or a hosted macOS build environment), XcodeGen, iOS 17+.
 - `cd ios && xcodegen generate` then open `LockLex.xcodeproj`. Select your signing team and change the placeholder bundle identifier if required. Run on a physical iPhone.
 - Open LockLex once and select a deck. In Shortcuts, create a **Time of Day** personal automation (e.g. 07:00, daily, Run Immediately). Add **Get Daily Wallpaper** from LockLex, then **Set Wallpaper Photo**, passing the generated image into it. Select the desired lock screen and turn off preview if available. Run the shortcut manually once to grant permissions and verify the result.
