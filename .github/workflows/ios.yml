@@ -43,9 +43,11 @@ jobs:
         env:
           SIM: ${{ steps.sim.outputs.udid }}
         run: |
-          xcrun simctl boot "$SIM" || xcrun simctl list devices booted
-          xcrun simctl bootstatus "$SIM" -b
-          xcrun simctl status_bar "$SIM" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState unplugged --batteryLevel 100
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/locklex-artifacts"
+          xcrun simctl bootstatus "$SIM" -b 2>&1 | tee "$RUNNER_TEMP/locklex-artifacts/simulator-boot.log"
+          # Status-bar styling is cosmetic; never fail the tests over it.
+          xcrun simctl status_bar "$SIM" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100 || echo "::warning::Status-bar override failed; continuing with tests"
       - name: Build and test on iPhone simulator
         env:
           SIM: ${{ steps.sim.outputs.udid }}
