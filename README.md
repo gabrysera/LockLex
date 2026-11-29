@@ -34,7 +34,7 @@ Contributing code, language decks, testing or simply sharing the project is just
 ## MVP
 
 1. Open LockLex and select a language and level (Georgian Level 1 or Turkish Levels 1–2).
-2. Preview today's ten cards, with original text, approximate pronunciation when available, and English meaning.
+2. Save your language and level to make them active for daily updates. Unsaved preview choices do not affect automation. Preview today's ten cards, with original text, approximate pronunciation when available, and English meaning.
 3. Enable daily lock-screen updates. Android applies the wallpaper directly; iOS requires a one-time Shortcuts automation.
 4. Every local calendar day, a different batch of ten cards is selected; batches repeat after the deck is exhausted. Reopening the app on the same day does not change the selection.
 
@@ -55,7 +55,7 @@ Each deck contains 30 cards. Level 1 covers greetings, basic numbers and everyda
 - **Try on your iPhone without a paid developer account:** download the unsigned IPA from the [iOS Actions workflow](https://github.com/gabrysera/LockLex/actions/workflows/ios.yml) and sign/install using a sideloading tool. See [installation instructions](docs/IOS_SIDELOADING.md). Real-device installation is not yet verified.
 - macOS, Xcode 15+ (or a hosted macOS build environment), XcodeGen, iOS 17+.
 - `cd ios && xcodegen generate` then open `LockLex.xcodeproj`. Select your signing team and change the placeholder bundle identifier if required. Run on a physical iPhone.
-- Open LockLex once and select a deck. In Shortcuts, create a **Time of Day** personal automation (e.g. 07:00, daily, Run Immediately). Add **Get Daily Wallpaper** from LockLex, then **Set Wallpaper Photo**, passing the generated image into it. Select the desired lock screen and turn off preview if available. Run the shortcut manually once to grant permissions and verify the result.
+- Open LockLex once and select a deck. In Shortcuts, create a **Time of Day** personal automation (e.g. 07:00, daily, Run Immediately). Add **Get Daily Wallpaper** from LockLex, then **Set Wallpaper Photo**, passing the generated image into it. Select the desired lock screen and turn off preview if available. Run the shortcut manually once to grant permissions and verify the result. After saving another language or level, the same shortcut uses the newly saved deck; run it manually for an immediate wallpaper change, or wait for the next scheduled execution.
 - To stop rotation, disable/delete the automation in Shortcuts. iOS does not allow the app to silently set the system wallpaper itself. Action names/options and locked-device behavior must be checked on the actual iOS version.
 - The vocabulary is intended to be readable on the illuminated lock screen before authentication. The system passcode keypad may blur or cover the wallpaper; LockLex cannot modify the authentication interface. The wallpaper has generous clock and bottom margins, but notifications, cropping, different clock styles and device sizes can obscure cards. Tune on physical phones.
 

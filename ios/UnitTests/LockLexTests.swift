@@ -106,4 +106,26 @@ final class LockLexTests: XCTestCase {
         // Exercise the actual AppIntent entry point, not Shortcuts/SpringBoard.
         _ = try await GetDailyWallpaper().perform()
     }
+
+    @MainActor func testIntentUsesLatestSavedDeck() throws {
+        let prefs = UserDefaults.standard
+        let original = prefs.object(forKey: "deckID")
+        defer {
+            if let original { prefs.set(original, forKey: "deckID") }
+            else { prefs.removeObject(forKey: "deckID") }
+        }
+        let date = Date(timeIntervalSince1970: 1767225600)
+        prefs.set("ka-1", forKey: "deckID")
+        let georgian = try GetDailyWallpaper.wallpaperFile(date: date)
+        prefs.set("tr-2", forKey: "deckID")
+        let turkish = try GetDailyWallpaper.wallpaperFile(date: date)
+        let deck = try Deck.selected()
+        XCTAssertEqual(deck.id, "tr-2")
+        XCTAssertTrue(deck.dailyCards(on: date).allSatisfy { $0.id.hasPrefix("tr-") })
+        XCTAssertNotEqual(georgian.data, turkish.data)
+        XCTAssertEqual(turkish.data, Wallpaper.render(deck, date: date).pngData())
+        let tomorrow = date.addingTimeInterval(86400)
+        XCTAssertTrue(deck.dailyCards(on: tomorrow).allSatisfy { $0.id.hasPrefix("tr-") })
+        XCTAssertNotEqual(turkish.data, try GetDailyWallpaper.wallpaperFile(date: tomorrow).data)
+    }
 }

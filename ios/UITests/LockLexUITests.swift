@@ -23,6 +23,10 @@ final class LockLexUITests: XCTestCase {
         XCTAssertTrue(close.waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Simulated lock screen"].exists)
         close.tap()
+        let full = XCTAttachment(screenshot: app.screenshot())
+        full.name = "LockLex-main-with-save"
+        full.lifetime = .keepAlways
+        add(full)
         for _ in 0..<5 {
             if app.staticTexts["Automatic lock screen setup"].isHittable { break }
             app.swipeUp()
@@ -36,5 +40,42 @@ final class LockLexUITests: XCTestCase {
         app.terminate()
         app.launch()
         XCTAssertTrue(preview.waitForExistence(timeout: 20))
+    }
+
+    func testSaveDeckSelection() {
+        let app = XCUIApplication()
+        app.launch()
+        let active = app.descendants(matching: .any).matching(identifier: "activeDeck").firstMatch
+        let language = app.descendants(matching: .any).matching(identifier: "languagePicker").firstMatch
+        let save = app.buttons["saveDeck"]
+        XCTAssertTrue(active.waitForExistence(timeout: 20))
+        // Start from Georgian even if a previous run persisted a different deck.
+        language.tap()
+        app.buttons["Georgian"].tap()
+        if save.isEnabled { save.tap() }
+        XCTAssertTrue(active.label.contains("Georgian"))
+        language.tap()
+        app.buttons["Turkish"].tap()
+        XCTAssertTrue(active.label.contains("Georgian"))
+        XCTAssertTrue(save.isEnabled)
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(active.waitForExistence(timeout: 20))
+        XCTAssertTrue(active.label.contains("Georgian"))
+        language.tap()
+        app.buttons["Turkish"].tap()
+        let level = app.descendants(matching: .any).matching(identifier: "levelPicker").firstMatch
+        level.tap()
+        app.buttons["Level 2"].tap()
+        save.tap()
+        XCTAssertTrue(active.label.contains("Turkish") && active.label.contains("Level 2"))
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(active.waitForExistence(timeout: 20))
+        XCTAssertTrue(active.label.contains("Turkish") && active.label.contains("Level 2"))
+        // Restore the default for other UI tests.
+        language.tap()
+        app.buttons["Georgian"].tap()
+        save.tap()
     }
 }

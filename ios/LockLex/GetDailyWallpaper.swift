@@ -4,7 +4,7 @@ import UIKit
 
 struct GetDailyWallpaper: AppIntent {
     static var title: LocalizedStringResource = "Get Daily Wallpaper"
-    static var description = IntentDescription("Generate today's LockLex wallpaper using the selected deck.")
+    static var description = IntentDescription("Generate today's LockLex wallpaper using the last saved language and level. No shortcut reconfiguration is needed when the deck changes.")
     static var openAppWhenRun = false
 
     @MainActor func perform() async throws -> some IntentResult & ReturnsValue<IntentFile> {

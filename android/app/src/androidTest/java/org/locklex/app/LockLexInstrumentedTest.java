@@ -198,6 +198,37 @@ public class LockLexInstrumentedTest {
         }
     }
 
+
+    @Test public void languageChangeRequiresSave() throws Exception {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            awaitUi(scenario, root -> hasText(root, "Active: Georgian — Level 1\nSelection saved."), "Initial saved deck");
+            scenario.onActivity(activity -> {
+                View spinner = find(activity.getWindow().getDecorView(), v -> v instanceof Spinner && "Georgian".equals(((Spinner)v).getSelectedItem()));
+                assertNotNull(spinner);
+                Spinner selector = (Spinner) spinner;
+                for (int i = 0; i < selector.getCount(); i++) if ("Turkish".equals(selector.getItemAtPosition(i))) { selector.setSelection(i); break; }
+            });
+            awaitUi(scenario, root -> hasText(root, "Active: Georgian — Level 1\nUnsaved selection — save before applying."), "Unsaved Turkish selection");
+            assertEquals("ka-1", Deck.selected(context).id);
+            scenario.onActivity(activity -> {
+                View spinner = find(activity.getWindow().getDecorView(), v -> v instanceof Spinner && "Level 1".equals(((Spinner)v).getSelectedItem()));
+                assertNotNull(spinner);
+                Spinner selector = (Spinner) spinner;
+                assertEquals(2, selector.getCount());
+                selector.setSelection(1);
+            });
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+            click(scenario, "Save selection");
+            awaitUi(scenario, root -> hasText(root, "Active: Turkish — Level 2\nSelection saved."), "Saved Turkish selection");
+            assertEquals("tr-2", Deck.selected(context).id);
+            scenario.recreate();
+            awaitUi(scenario, root -> hasText(root, "Active: Turkish — Level 2\nSelection saved."), "Persisted Turkish selection");
+            for (int day = 0; day < 3; day++) {
+                assertTrue(Deck.selected(context).daily(DATE.plusDays(day)).stream().allMatch(c -> c.id().startsWith("tr-")));
+            }
+        }
+    }
+
     private void awaitWork(boolean active) throws Exception {
         long deadline = SystemClock.elapsedRealtime() + 20000;
         while (SystemClock.elapsedRealtime() < deadline) {
