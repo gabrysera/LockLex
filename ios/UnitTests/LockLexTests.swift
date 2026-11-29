@@ -157,4 +157,55 @@ final class LockLexTests: XCTestCase {
         let types = try XCTUnwrap(Bundle.main.object(forInfoDictionaryKey: "CFBundleURLTypes") as? [[String: Any]])
         XCTAssertTrue(types.contains { ($0["CFBundleURLSchemes"] as? [String])?.contains("locklex") == true })
     }
+
+    @MainActor func testAllDecksHaveLegibleRowsAndClearClockArea() throws {
+        let date = Date(timeIntervalSince1970: 1767225600)
+        for deck in try Deck.bundled() {
+            for offset in 0..<3 {
+                let day = date.addingTimeInterval(Double(offset) * 86400)
+                let image = Wallpaper.render(deck, date: day, screenSize: CGSize(width: 390, height: 844))
+                let cg = try XCTUnwrap(image.cgImage)
+                let w = 108, h = 234
+                var pixels = [UInt8](repeating: 0, count: w * h * 4)
+                let rendered = pixels.withUnsafeMutableBytes { buffer -> Bool in
+                    guard let ctx = CGContext(data: buffer.baseAddress, width: w, height: h, bitsPerComponent: 8,
+                                              bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+                    ctx.translateBy(x: 0, y: CGFloat(h))
+                    ctx.scaleBy(x: 1, y: -1)
+                    ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+                    return true
+                }
+                XCTAssertTrue(rendered)
+                // Bright text, not low-contrast separators; inspect each card's region.
+                func brightCount(_ lower: Int, _ upper: Int) -> Int {
+                    var count = 0
+                    for y in lower..<upper {
+                        for x in 0..<w {
+                            let i = (y * w + x) * 4
+                            if pixels[i] > 100 && pixels[i + 1] > 100 && pixels[i + 2] > 100 { count += 1 }
+                        }
+                    }
+                    return count
+                }
+                // Core Graphics orientation is normalized by locating the clear clock band.
+                let topIsFirst = brightCount(0, 40) == 0 && brightCount(h - 40, h - 10) > 0
+                func rowBright(_ from: Int, _ to: Int) -> Int {
+                    topIsFirst ? brightCount(from, to) : brightCount(h - to, h - from)
+                }
+                XCTAssertEqual(rowBright(0, Int(Double(h) * 0.24)), 0, deck.id)
+                for row in 0..<10 {
+                    let from = Int(Double(h) * (0.30 + Double(row) * 0.055))
+                    let to = Int(Double(h) * (0.30 + Double(row + 1) * 0.055))
+                    XCTAssertGreaterThan(rowBright(from, to), 4, "\(deck.id) row \(row)")
+                }
+                XCTAssertEqual(rowBright(Int(Double(h) * 0.87), h), 0, deck.id)
+                let png = try XCTUnwrap(image.pngData())
+                let attachment = XCTAttachment(data: png, uniformTypeIdentifier: UTType.png.identifier)
+                attachment.name = "design-\(deck.id)-day-\(offset + 1).png"
+                attachment.lifetime = .keepAlways
+                add(attachment)
+            }
+        }
+    }
 }

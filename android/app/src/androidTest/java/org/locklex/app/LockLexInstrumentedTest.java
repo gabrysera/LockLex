@@ -100,6 +100,7 @@ public class LockLexInstrumentedTest {
                 try {
                     assertEquals(1080, image.getWidth());
                     assertTrue(image.getHeight() >= 1944);
+                    assertWallpaperLayout(image);
                 } finally {
                     image.recycle();
                 }
@@ -118,6 +119,7 @@ public class LockLexInstrumentedTest {
                 try {
                     assertEquals(1080, bitmap.getWidth());
                     assertTrue(bitmap.getHeight() >= 1944);
+                    assertWallpaperLayout(bitmap);
                     int background = Color.rgb(14, 19, 26);
                     int ink = 0;
                     for (int y = 0; y < bitmap.getHeight(); y += 4)
@@ -234,6 +236,27 @@ public class LockLexInstrumentedTest {
             for (int day = 0; day < 3; day++) {
                 assertTrue(Deck.selected(context).daily(DATE.plusDays(day)).stream().allMatch(c -> c.id().startsWith("tr-")));
             }
+        }
+    }
+
+    private static void assertWallpaperLayout(Bitmap image) {
+        int height = image.getHeight();
+        int background = Color.rgb(14, 19, 26);
+        for (int y = 0; y < height * .24; y += 8) {
+            for (int x = 0; x < image.getWidth(); x += 8) assertEquals(background, image.getPixel(x, y));
+        }
+        for (int y = (int)(height * .87); y < height; y += 8) {
+            for (int x = 0; x < image.getWidth(); x += 8) assertEquals(background, image.getPixel(x, y));
+        }
+        for (int row = 0; row < 10; row++) {
+            int bright = 0;
+            int start = (int)(height * (.30 + row * .055));
+            int end = (int)(height * (.30 + (row + 1) * .055));
+            for (int y = start; y < end; y += 4) for (int x = 0; x < image.getWidth(); x += 4) {
+                int pixel = image.getPixel(x, y);
+                if (Color.red(pixel) > 100 && Color.green(pixel) > 100 && Color.blue(pixel) > 100) bright++;
+            }
+            assertTrue("Visible vocabulary in row " + row, bright > 10);
         }
     }
 

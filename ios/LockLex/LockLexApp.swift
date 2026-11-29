@@ -6,6 +6,8 @@ import Photos
     var body: some Scene { WindowGroup { ContentView() } }
 }
 
+private let lexAccent = Color(red: 0.12, green: 0.40, blue: 0.34)
+
 struct ContentView: View {
     @AppStorage("deckID") private var deckID = "ka-1"
     @State private var draftDeckID = "ka-1"
@@ -23,6 +25,8 @@ struct ContentView: View {
     @AppStorage("dailySetupConfirmed") private var dailySetupConfirmed = false
     @State private var continueSetupAfterRun = false
     @State private var showHelp = false
+    @Environment(\.colorScheme) private var colorScheme
+    private var accent: Color { colorScheme == .dark ? Color(red: 0.58, green: 0.79, blue: 0.71) : lexAccent }
     @Environment(\.openURL) private var openURL
 
     private var selected: Deck? { decks.first(where: { $0.id == draftDeckID }) ?? savedDeck }
@@ -32,14 +36,17 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 18) {
                     if let selected {
-                        Text(dailySetupConfirmed ? "Your daily vocabulary" : "Learn a little every day")
-                            .font(.title2.bold())
-                        if !dailySetupConfirmed {
-                            Text("Choose a language, a level and enable daily wallpapers.")
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text("A LITTLE EVERY DAY")
+                                .font(.caption.weight(.semibold)).tracking(2).foregroundStyle(accent)
+                            Text("Words to live with.")
+                                .font(.system(.title, design: .serif).weight(.semibold))
+                            Text(dailySetupConfirmed ? "Your daily vocabulary, at a glance." : "Choose a deck and make your lock screen a daily lesson.")
                                 .font(.subheadline).foregroundStyle(.secondary)
                         }
+                        VStack(alignment: .leading, spacing: 8) {
                         Text(dailySetupConfirmed ? "Language" : "1. Choose your language")
                             .font(.subheadline.weight(.semibold))
                         Picker("Language", selection: Binding(get: { selected.language }, set: { language in
@@ -48,8 +55,7 @@ struct ContentView: View {
                             ForEach(languages, id: \.self) { Text($0).tag($0) }
                         }
                         .pickerStyle(.menu)
-                        .padding(10).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                        .padding(.vertical, 4).frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("languagePicker")
                         Text(dailySetupConfirmed ? "Difficulty" : "2. Choose your difficulty")
                             .font(.subheadline.weight(.semibold))
@@ -57,18 +63,18 @@ struct ContentView: View {
                             ForEach(decks.filter { $0.language == selected.language }) { Text("Level \($0.level)").tag($0.id) }
                         }
                         .pickerStyle(.menu)
-                        .padding(10).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                        .padding(.vertical, 4).frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("levelPicker")
+                        Divider().padding(.vertical, 3)
                         VStack(alignment: .leading, spacing: 8) {
                             Label("Active: \(savedDeck?.title ?? "None")", systemImage: "checkmark.circle.fill")
-                                .font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                                .font(.subheadline.weight(.semibold)).foregroundStyle(accent)
                                 .accessibilityIdentifier("activeDeck")
                             Text(hasChanges ? "Save to use this deck for future wallpapers." : "Selection saved.")
                                 .font(.caption).foregroundStyle(.secondary)
                             HStack {
                                 Button("Save selection") { deckID = selected.id }
-                                    .buttonStyle(.borderedProminent)
+                                    .buttonStyle(.bordered)
                                     .accessibilityIdentifier("saveDeck")
                                     .disabled(!hasChanges)
                                 if hasChanges {
@@ -76,8 +82,9 @@ struct ContentView: View {
                                         .buttonStyle(.bordered)
                                 }
                             }
-                        }.padding(12).frame(maxWidth: .infinity, alignment: .leading)
-                            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                        }
+                        }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
                         Button {
                             if dailySetupConfirmed && shortcutHasCompleted { runWallpaperShortcut() }
                             else { setupOpen = true }
@@ -86,21 +93,34 @@ struct ContentView: View {
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent).controlSize(.large)
+                        .buttonBorderShape(.roundedRectangle(radius: 14))
                         .disabled(hasChanges)
                         .accessibilityIdentifier("applyWallpaperNow")
                         if !shortcutStatus.isEmpty {
                             Text(shortcutStatus).font(.caption).foregroundStyle(.secondary)
                         }
+                        HStack(alignment: .firstTextBaseline) {
+                            Text("Today's lock screen").font(.headline)
+                            Spacer()
+                            Text(date, format: .dateTime.month(.abbreviated).day())
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
                         Button { previewOpen = true } label: {
                             Image(uiImage: Wallpaper.render(selected, date: date))
-                                .resizable().scaledToFit().frame(maxHeight: 500)
-                                .frame(maxWidth: .infinity).clipShape(RoundedRectangle(cornerRadius: 16))
+                                .resizable().scaledToFit().frame(maxHeight: 460)
+                                .clipShape(RoundedRectangle(cornerRadius: 26))
+                                .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(.white.opacity(0.10), lineWidth: 1))
+                                .shadow(color: .black.opacity(0.15), radius: 12, x: 0, y: 6)
+                                .padding(14)
+                                .frame(maxWidth: .infinity)
+                                .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Today's wallpaper preview")
                         .accessibilityIdentifier("wallpaperPreview")
-                        Button("Full-screen preview") { previewOpen = true }
-                            .buttonStyle(.bordered)
+                        Button { previewOpen = true } label: {
+                            Label("Full-screen preview", systemImage: "arrow.up.left.and.arrow.down.right").frame(maxWidth: .infinity)
+                        }.buttonStyle(.bordered)
                         Text("Preview only. Save your selection to use it for future updates.")
                             .font(.caption).foregroundStyle(.secondary)
                         DisclosureGroup("Wallpaper settings & help", isExpanded: $showHelp) {
@@ -129,8 +149,9 @@ struct ContentView: View {
                             MockLockScreen(image: Wallpaper.render(selected, date: date))
                         }
                     } else { Text(error ?? "No decks available.") }
-                }.padding()
-            }.navigationTitle("LockLex")
+                }.padding(20)
+            }.background(Color(uiColor: .systemGroupedBackground))
+            .navigationTitle("LockLex").navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $setupOpen) {
                 ShortcutSetupView(
                     shortcutTested: shortcutHasCompleted,
@@ -150,7 +171,7 @@ struct ContentView: View {
                 )
             }
             .alert("LockLex", isPresented: $showMessage) { Button("OK", role: .cancel) {} } message: { Text(message ?? "") }
-        }.onOpenURL { handleShortcutCallback($0) }
+        }.tint(accent).onOpenURL { handleShortcutCallback($0) }
         .task {
             do { decks = try Deck.bundled(); if !decks.contains(where: { $0.id == deckID }), let first = decks.first { deckID = first.id }; draftDeckID = deckID }
             catch { self.error = error.localizedDescription }
@@ -238,7 +259,7 @@ private struct MockLockScreen: View {
                     VStack(spacing: 2) {
                         Text(Date(), format: .dateTime.weekday(.wide).month(.wide).day())
                             .font(.system(size: width * 0.045))
-                        Text(Date(), style: .time).font(.system(size: width * 0.16, weight: .semibold))
+                        Text(Date(), style: .time).font(.system(size: width * 0.16, weight: .light, design: .rounded))
                     }.foregroundStyle(.white).padding(.top, height * 0.08)
                 }.frame(width: width, height: height)
                 VStack {

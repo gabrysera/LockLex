@@ -11,6 +11,10 @@ final class LockLexUITests: XCTestCase {
         let preview = app.descendants(matching: .any).matching(identifier: "wallpaperPreview").firstMatch
         XCTAssertTrue(language.waitForExistence(timeout: 20))
         XCTAssertTrue(level.exists)
+        for _ in 0..<5 {
+            if preview.isHittable { break }
+            app.swipeUp()
+        }
         XCTAssertTrue(preview.exists)
         XCTAssertTrue(app.staticTexts["Georgian"].exists || language.label.contains("Georgian") || (language.value as? String)?.contains("Georgian") == true || language.staticTexts["Georgian"].exists)
         XCTAssertTrue(app.staticTexts["Level 1"].exists || level.label.contains("Level 1") || (level.value as? String)?.contains("Level 1") == true || level.staticTexts["Level 1"].exists)
@@ -22,6 +26,10 @@ final class LockLexUITests: XCTestCase {
         let close = app.buttons["closeFullScreenPreview"]
         XCTAssertTrue(close.waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Simulated lock screen"].exists)
+        let lock = XCTAttachment(screenshot: app.screenshot())
+        lock.name = "LockLex-full-screen-design"
+        lock.lifetime = .keepAlways
+        add(lock)
         close.tap()
         let full = XCTAttachment(screenshot: app.screenshot())
         full.name = "LockLex-main-with-save"

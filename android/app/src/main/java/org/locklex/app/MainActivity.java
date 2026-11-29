@@ -5,6 +5,10 @@ import android.os.Bundle;
 import android.content.SharedPreferences;
 import android.view.View;
 import android.util.Log;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.content.res.ColorStateList;
 import android.widget.*;
 import java.time.LocalDate;
 import java.util.*;
@@ -24,19 +28,47 @@ public final class MainActivity extends Activity {
     private LocalDate renderedDate;
     private Button enable, disable;
     private boolean busy;
+    private static final int INK = Color.rgb(26, 42, 40), ACCENT = Color.rgb(31, 102, 86), PAPER = Color.rgb(244, 246, 242);
     @Override public void onCreate(Bundle state) {
         super.onCreate(state); prefs = getSharedPreferences("locklex", 0);
         ScrollView scroll = new ScrollView(this); LinearLayout body = new LinearLayout(this);
-        body.setOrientation(LinearLayout.VERTICAL); int padding = dp(24); body.setPadding(padding, padding, padding, padding); scroll.addView(body); setContentView(scroll);
-        TextView title = new TextView(this); title.setText("LockLex"); title.setTextSize(30); body.addView(title);
-        body.addView(label("Language")); language = new Spinner(this); body.addView(language);
-        body.addView(label("Level")); level = new Spinner(this); body.addView(level);
-        activeDeck = label(""); body.addView(activeDeck);
-        save = new Button(this); save.setText("Save selection"); save.setEnabled(false); body.addView(save);
-        preview = new ImageView(this); preview.setScaleType(ImageView.ScaleType.FIT_CENTER); body.addView(preview, new LinearLayout.LayoutParams(-1, dp(420)));
-        enable = new Button(this); enable.setText("Apply & enable daily rotation"); enable.setEnabled(false); body.addView(enable);
-        disable = new Button(this); disable.setText("Stop daily rotation"); body.addView(disable);
-        status = label(prefs.getBoolean("enabled", false) ? "Daily rotation enabled." : "Daily rotation is off."); body.addView(status);
+        body.setOrientation(LinearLayout.VERTICAL); int padding = dp(20); body.setPadding(padding, padding, padding, padding); body.setBackgroundColor(PAPER); scroll.setBackgroundColor(PAPER); scroll.addView(body); setContentView(scroll);
+        TextView brand = label("LOCKLEX  /  A LITTLE EVERY DAY");
+        brand.setTextSize(12); brand.setLetterSpacing(.10f); brand.setTextColor(ACCENT);
+        add(body, brand, 0);
+        TextView title = label("Words to live with.");
+        title.setTextSize(29); title.setTypeface(Typeface.create("serif", Typeface.NORMAL));
+        add(body, title, 5);
+        TextView subtitle = label("Your daily vocabulary, at a glance.");
+        subtitle.setTextSize(14); add(body, subtitle, 4);
+
+        LinearLayout selection = new LinearLayout(this);
+        selection.setOrientation(LinearLayout.VERTICAL);
+        selection.setPadding(dp(14), dp(12), dp(14), dp(12));
+        selection.setBackground(rounded(Color.WHITE, 18));
+        add(body, selection, 16);
+        selection.addView(label("Language")); language = new Spinner(this); selection.addView(language);
+        selection.addView(label("Level")); level = new Spinner(this); selection.addView(level);
+        activeDeck = label(""); activeDeck.setTextColor(ACCENT); activeDeck.setTextSize(14); add(selection, activeDeck, 8);
+        save = new Button(this); save.setText("Save selection"); save.setEnabled(false);
+        styleButton(save, false); add(selection, save, 4);
+
+        enable = new Button(this); enable.setText("Apply & enable daily rotation"); enable.setEnabled(false);
+        styleButton(enable, true); add(body, enable, 10);
+        status = label(prefs.getBoolean("enabled", false) ? "Daily rotation enabled." : "Daily rotation is off.");
+        status.setTextSize(14); add(body, status, 4);
+
+        TextView heading = label("Today's lock screen");
+        heading.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL)); add(body, heading, 18);
+        preview = new ImageView(this); preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        preview.setPadding(dp(12), dp(12), dp(12), dp(12)); preview.setBackground(rounded(Color.WHITE, 20));
+        preview.setContentDescription("Today's wallpaper preview");
+        LinearLayout.LayoutParams previewParams = new LinearLayout.LayoutParams(-1, dp(440));
+        previewParams.topMargin = dp(8); body.addView(preview, previewParams);
+        TextView hint = label("Preview only. Apply to update your lock screen.");
+        hint.setTextSize(13); add(body, hint, 6);
+        disable = new Button(this); disable.setText("Stop daily rotation");
+        styleButton(disable, false); add(body, disable, 10);
         try { decks = Deck.all(this); } catch (Exception e) { status.setText(e.toString()); enable.setEnabled(false); return; }
         if (decks.isEmpty()) { status.setText("No decks available."); enable.setEnabled(false); return; }
         List<String> languages = new ArrayList<>(); for (Deck d : decks) if (!languages.contains(d.language)) languages.add(d.language);
@@ -109,7 +141,26 @@ public final class MainActivity extends Activity {
         enable.setEnabled(draft != null && !dirty && !busy);
     }
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
-    private TextView label(String text) { TextView v = new TextView(this); v.setText(text); v.setTextSize(16); return v; }
+    private TextView label(String text) {
+        TextView v = new TextView(this); v.setText(text); v.setTextSize(16); v.setTextColor(INK); return v;
+    }
+    private GradientDrawable rounded(int color, int radius) {
+        GradientDrawable bg = new GradientDrawable(); bg.setColor(color); bg.setCornerRadius(dp(radius)); return bg;
+    }
+    private void add(LinearLayout parent, View child, int top) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.topMargin = dp(top); parent.addView(child, p);
+    }
+    private void styleButton(Button button, boolean primary) {
+        button.setAllCaps(false); button.setTextSize(15);
+        button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        button.setMinHeight(dp(48));
+        int[][] states = new int[][] {new int[] {-android.R.attr.state_enabled}, new int[] {}};
+        button.setBackgroundTintList(new ColorStateList(states,
+            new int[] {Color.rgb(219, 226, 221), primary ? ACCENT : Color.rgb(226, 237, 231)}));
+        button.setTextColor(new ColorStateList(states,
+            new int[] {Color.rgb(96, 110, 105), primary ? Color.WHITE : INK}));
+    }
     private ArrayAdapter<String> adapter(List<String> items) { ArrayAdapter<String> a = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, items); a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item); return a; }
     private android.widget.AdapterView.OnItemSelectedListener listener(Runnable task) {
         return new android.widget.AdapterView.OnItemSelectedListener() {
