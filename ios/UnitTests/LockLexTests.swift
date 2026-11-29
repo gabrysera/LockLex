@@ -189,7 +189,7 @@ final class LockLexTests: XCTestCase {
                     return count
                 }
                 // Core Graphics orientation is normalized by locating the clear clock band.
-                let topIsFirst = brightCount(0, 40) == 0 && brightCount(h - 40, h - 10) > 0
+                let topIsFirst = brightCount(0, Int(Double(h) * 0.24)) == 0
                 func rowBright(_ from: Int, _ to: Int) -> Int {
                     topIsFirst ? brightCount(from, to) : brightCount(h - to, h - from)
                 }

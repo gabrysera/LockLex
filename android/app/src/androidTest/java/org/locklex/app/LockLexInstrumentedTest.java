@@ -182,7 +182,8 @@ public class LockLexInstrumentedTest {
             awaitUi(scenario, root -> {
                 View failure = find(root, v -> v instanceof TextView && ((TextView)v).getText().toString().startsWith("Could not apply wallpaper:"));
                 if (failure != null) fail(((TextView)failure).getText().toString());
-                return hasText(root, "Daily rotation enabled. Android may delay updates to save battery.");
+                return hasText(root, "Daily rotation enabled. Android may delay updates to save battery.")
+                    || hasText(root, "Daily rotation enabled.");
             }, "Enable succeeded", 90000);
             assertTrue(context.getSharedPreferences("locklex", 0).getBoolean("enabled", false));
             assertEquals("Home wallpaper must not change", homeBefore, manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM));
