@@ -4,6 +4,33 @@ Learn a language every time you look at your locked phone — no unlocking requi
 
 **Status:** early source prototype (0.1.0). Native phone builds and wallpaper automation have not yet been validated on physical devices.
 
+
+## Contribute
+
+LockLex is a free and open-source project, released under the MIT license. The goal is to keep language learning accessible to everyone, without ads, subscriptions, paywalls or accounts.
+
+Contributions are welcome, whether or not you are a developer:
+
+- Add new languages and levels using the shared JSON format in [`decks/`](decks/).
+- Review vocabulary, translations and pronunciation, especially if you are a native speaker.
+- Improve the Android or iOS app, accessibility, wallpaper layout and automated tests.
+- Test on real devices, report bugs and suggest improvements.
+- Share LockLex with other language learners.
+
+To get started, [open an issue](https://github.com/gabrysera/LockLex/issues) or fork the repository and submit a pull request. For larger changes, please discuss your idea in an issue first. Deck contributions should use original or openly licensed content and pass `python3 tests/test_decks.py`.
+
+## Support LockLex — help bring it to the App Store
+
+I started LockLex because I wanted a simple, free and open-source way to learn languages from my phone's lock screen. I would love for other people to be able to use it too.
+
+The main financial obstacle to publishing on the App Store is the [Apple Developer Program](https://developer.apple.com/programs/), which costs **US$99 per year** (or the local equivalent). As an independent developer, that recurring cost is currently difficult for me to cover.
+
+**Initial funding goal: $99 for the first year of Apple Developer membership.** If the community can help cover that cost, I intend to submit LockLex to the App Store once it is ready. Continued support would help cover annual renewals. Publication is subject to Apple's review and approval.
+
+Donations are entirely optional. LockLex is intended to remain free, open source and ad-free regardless of whether you contribute financially. If you would like to sponsor the project or help cover the membership fee, please [open an issue](https://github.com/gabrysera/LockLex/issues/new) to get in touch. A direct sponsorship link will be added once a funding account is set up. Please do not post personal or payment details in public issues.
+
+Contributing code, language decks, testing or simply sharing the project is just as welcome. Thank you for helping make language learning more accessible!
+
 ## MVP
 
 1. Open LockLex and select a language and level (Georgian or Turkish, Level 1).
