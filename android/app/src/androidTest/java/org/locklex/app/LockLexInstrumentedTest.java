@@ -170,10 +170,18 @@ public class LockLexInstrumentedTest {
                 View image = find(root, v -> v instanceof ImageView && ((ImageView)v).getDrawable() != null);
                 View language = find(root, v -> v instanceof Spinner && "Georgian".equals(((Spinner)v).getSelectedItem()));
                 View level = find(root, v -> v instanceof Spinner && "Level 1".equals(((Spinner)v).getSelectedItem()));
-                return image != null && language != null && level != null;
+                View apply = find(root, v -> v instanceof Button && "Apply & enable daily rotation".contentEquals(((Button)v).getText()));
+                return image != null && language != null && level != null && apply != null && apply.isEnabled()
+                    && hasText(root, "Active: Georgian — Level 1\nSelection saved.");
             }, "Initial preview and selectors");
             click(scenario, "Apply & enable daily rotation");
-            awaitUi(scenario, root -> hasText(root, "Daily rotation enabled. Android may delay updates to save battery."), "Enable succeeded");
+            // WallpaperManager involves a separate system service; slow CI emulators may take
+            // longer than ordinary UI operations. Fail immediately on a real application error.
+            awaitUi(scenario, root -> {
+                View failure = find(root, v -> v instanceof TextView && ((TextView)v).getText().toString().startsWith("Could not apply wallpaper:"));
+                if (failure != null) fail(((TextView)failure).getText().toString());
+                return hasText(root, "Daily rotation enabled. Android may delay updates to save battery.");
+            }, "Enable succeeded", 90000);
             assertTrue(context.getSharedPreferences("locklex", 0).getBoolean("enabled", false));
             assertEquals("Home wallpaper must not change", homeBefore, manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM));
             int lockAfter = manager.getWallpaperId(WallpaperManager.FLAG_LOCK);
@@ -266,7 +274,11 @@ public class LockLexInstrumentedTest {
     }
 
     private static void awaitUi(ActivityScenario<MainActivity> scenario, Predicate<View> condition, String label) {
-        long deadline = SystemClock.elapsedRealtime() + 30000;
+        awaitUi(scenario, condition, label, 30000);
+    }
+
+    private static void awaitUi(ActivityScenario<MainActivity> scenario, Predicate<View> condition, String label, long timeoutMs) {
+        long deadline = SystemClock.elapsedRealtime() + timeoutMs;
         while (SystemClock.elapsedRealtime() < deadline) {
             InstrumentationRegistry.getInstrumentation().waitForIdleSync();
             AtomicBoolean found = new AtomicBoolean();
@@ -274,6 +286,15 @@ public class LockLexInstrumentedTest {
             if (found.get()) return;
             SystemClock.sleep(200);
         }
-        fail("Timed out: " + label);
+        StringBuilder visible = new StringBuilder();
+        scenario.onActivity(activity -> collectText(activity.getWindow().getDecorView(), visible));
+        fail("Timed out: " + label + "; UI text: " + visible);
+    }
+    private static void collectText(View view, StringBuilder text) {
+        if (view instanceof TextView) text.append(((TextView)view).getText()).append(" | ");
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup)view;
+            for (int i = 0; i < group.getChildCount(); i++) collectText(group.getChildAt(i), text);
+        }
     }
 }

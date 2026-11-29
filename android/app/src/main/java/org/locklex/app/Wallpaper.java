@@ -4,6 +4,8 @@ import android.app.WallpaperManager;
 import android.content.Context;
 import android.graphics.*;
 import android.util.DisplayMetrics;
+import android.util.Log;
+import android.os.SystemClock;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -35,7 +37,12 @@ final class Wallpaper {
         WallpaperManager manager = WallpaperManager.getInstance(context);
         if (!manager.isWallpaperSupported() || !manager.isSetWallpaperAllowed()) throw new IllegalStateException("Wallpaper changes are not allowed on this device");
         Bitmap bitmap = render(context, deck, LocalDate.now());
-        try { manager.setBitmap(bitmap, null, false, WallpaperManager.FLAG_LOCK); }
-        finally { bitmap.recycle(); }
+        long start = SystemClock.elapsedRealtime();
+        try {
+            Log.i("LockLex", "Applying lock wallpaper for " + deck.id);
+            int id = manager.setBitmap(bitmap, null, false, WallpaperManager.FLAG_LOCK);
+            if (id <= 0) throw new java.io.IOException("Wallpaper service did not return a valid wallpaper ID: " + id);
+            Log.i("LockLex", "Lock wallpaper set: id=" + id + ", elapsedMs=" + (SystemClock.elapsedRealtime() - start));
+        } finally { bitmap.recycle(); }
     }
 }

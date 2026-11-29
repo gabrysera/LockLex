@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.content.SharedPreferences;
 import android.view.View;
+import android.util.Log;
 import android.widget.*;
 import java.time.LocalDate;
 import java.util.*;
@@ -19,6 +20,8 @@ public final class MainActivity extends Activity {
     private TextView status, activeDeck;
     private Button save;
     private Deck draft;
+    private String renderedDeckId;
+    private LocalDate renderedDate;
     private Button enable, disable;
     private boolean busy;
     @Override public void onCreate(Bundle state) {
@@ -31,7 +34,7 @@ public final class MainActivity extends Activity {
         activeDeck = label(""); body.addView(activeDeck);
         save = new Button(this); save.setText("Save selection"); save.setEnabled(false); body.addView(save);
         preview = new ImageView(this); preview.setScaleType(ImageView.ScaleType.FIT_CENTER); body.addView(preview, new LinearLayout.LayoutParams(-1, dp(420)));
-        enable = new Button(this); enable.setText("Apply & enable daily rotation"); body.addView(enable);
+        enable = new Button(this); enable.setText("Apply & enable daily rotation"); enable.setEnabled(false); body.addView(enable);
         disable = new Button(this); disable.setText("Stop daily rotation"); body.addView(disable);
         status = label(prefs.getBoolean("enabled", false) ? "Daily rotation enabled." : "Daily rotation is off."); body.addView(status);
         try { decks = Deck.all(this); } catch (Exception e) { status.setText(e.toString()); enable.setEnabled(false); return; }
@@ -62,14 +65,17 @@ public final class MainActivity extends Activity {
             status.setText("Selection saved. Apply now or wait for the next scheduled update if enabled.");
         });
         enable.setOnClickListener(v -> {
-            if (draft == null || !draft.id.equals(prefs.getString("deckID", "ka-1"))) return;
+            if (busy || draft == null || !draft.id.equals(prefs.getString("deckID", "ka-1"))) return;
             busy = true; enable.setEnabled(false); disable.setEnabled(false); save.setEnabled(false); language.setEnabled(false); level.setEnabled(false); status.setText("Applying wallpaper…");
             executor.execute(() -> {
                 try {
                     Wallpaper.apply(getApplicationContext(), Deck.selected(getApplicationContext()));
                     prefs.edit().putBoolean("enabled", true).apply(); DailyWorker.start(getApplicationContext());
                     runOnUiThread(() -> finished("Daily rotation enabled. Android may delay updates to save battery."));
-                } catch (Exception e) { runOnUiThread(() -> finished("Could not apply wallpaper: " + e.getMessage())); }
+                } catch (Exception e) {
+                    Log.e("LockLex", "Wallpaper application failed", e);
+                    runOnUiThread(() -> finished("Could not apply wallpaper: " + e));
+                }
             });
         });
         disable.setOnClickListener(v -> {
@@ -85,7 +91,12 @@ public final class MainActivity extends Activity {
     private void finished(String message) { busy = false; status.setText(message); language.setEnabled(true); level.setEnabled(true); disable.setEnabled(true); refreshSelectionStatus(); }
     private void updateDraft(Deck deck) {
         draft = deck;
-        preview.setImageBitmap(Wallpaper.render(this, deck, LocalDate.now()));
+        LocalDate today = LocalDate.now();
+        if (!deck.id.equals(renderedDeckId) || !today.equals(renderedDate)) {
+            preview.setImageBitmap(Wallpaper.render(this, deck, today));
+            renderedDeckId = deck.id;
+            renderedDate = today;
+        }
         refreshSelectionStatus();
     }
     private void refreshSelectionStatus() {

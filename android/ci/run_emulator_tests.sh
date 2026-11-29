@@ -25,4 +25,8 @@ trap collect EXIT
 adb shell getprop ro.build.version.sdk > "$out/api-level.txt"
 adb logcat -c
 cd "$root/android"
-gradle --no-daemon :app:connectedDebugAndroidTest
+if ! gradle --no-daemon :app:connectedDebugAndroidTest; then
+  echo "Wallpaper/application diagnostics:"
+  adb logcat -d -v threadtime -s LockLex WallpaperManager WallpaperManagerService AndroidRuntime || true
+  exit 1
+fi
