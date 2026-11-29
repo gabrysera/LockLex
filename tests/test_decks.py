@@ -33,6 +33,7 @@ class DeckTests(unittest.TestCase):
                     self.assertIsInstance(card['reading'], str)
         self.assertIn('ka-1', ids)
         self.assertIn('tr-1', ids)
+        self.assertIn('tr-2', ids)
 
     def test_georgian_level_one(self):
         deck = json.loads((ROOT / 'decks/georgian-1.json').read_text(encoding='utf-8'))
@@ -47,6 +48,19 @@ class DeckTests(unittest.TestCase):
         self.assertEqual(len(deck['cards']), 30)
         self.assertEqual([c['front'] for c in deck['cards'][10:20]], 'Bir İki Üç Dört Beş Altı Yedi Sekiz Dokuz On'.split())
         self.assertEqual(len({c['front'] for c in deck['cards']}), 30)
+
+    def test_turkish_level_two(self):
+        deck = json.loads((ROOT / 'decks/turkish-2.json').read_text(encoding='utf-8'))
+        self.assertEqual((deck['id'], deck['languageCode'], deck['level']), ('tr-2', 'tr', 2))
+        self.assertEqual(deck['translationLanguageCode'], 'en')
+        self.assertEqual(len(deck['cards']), 30)
+        first = json.loads((ROOT / 'decks/turkish-1.json').read_text(encoding='utf-8'))
+        cards = first['cards'] + deck['cards']
+        self.assertEqual(len({c['id'] for c in cards}), 60)
+        self.assertEqual(len({c['front'] for c in cards}), 60)
+        for card in cards:
+            for field in ('front', 'back', 'reading'):
+                self.assertFalse(any(ch.isdigit() for ch in card.get(field, '')), card['id'])
 
 if __name__ == '__main__':
     unittest.main()

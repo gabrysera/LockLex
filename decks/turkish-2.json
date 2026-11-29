@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "id": "tr-2",
+  "language": "Turkish",
+  "languageCode": "tr",
+  "translationLanguageCode": "en",
+  "level": 2,
+  "title": "Turkish — Level 2",
+  "cards": [
+    {
+      "id": "tr-031",
+      "front": "İki çay, lütfen.",
+      "back": "Two teas, please.",
+      "reading": ""
+    },
+    {
+      "id": "tr-032",
+      "front": "Üç elma istiyorum.",
+      "back": "I want three apples.",
+      "reading": ""
+    },
+    {
+      "id": "tr-033",
+      "front": "Dört kişiyiz.",
+      "back": "There are four of us.",
+      "reading": ""
+    },
+    {
+      "id": "tr-034",
+      "front": "Beş ekmek alıyorum.",
+      "back": "I'm buying five loaves of bread.",
+      "reading": ""
+    },
+    {
+      "id": "tr-035",
+      "front": "Altı yumurta var.",
+      "back": "There are six eggs.",
+      "reading": ""
+    },
+    {
+      "id": "tr-036",
+      "front": "Yedi gün kalacağım.",
+      "back": "I'll stay for seven days.",
+      "reading": ""
+    },
+    {
+      "id": "tr-037",
+      "front": "Sekiz saat çalışıyorum.",
+      "back": "I work eight hours.",
+      "reading": ""
+    },
+    {
+      "id": "tr-038",
+      "front": "Dokuz kitap okudum.",
+      "back": "I read nine books.",
+      "reading": ""
+    },
+    {
+      "id": "tr-039",
+      "front": "On dakika bekle.",
+      "back": "Wait ten minutes.",
+      "reading": ""
+    },
+    {
+      "id": "tr-040",
+      "front": "Bir şişe su alabilir miyim?",
+      "back": "Can I have a bottle of water?",
+      "reading": ""
+    },
+    {
+      "id": "tr-041",
+      "front": "Bilet on beş lira.",
+      "back": "The ticket is fifteen lira.",
+      "reading": ""
+    },
+    {
+      "id": "tr-042",
+      "front": "Bu yirmi lira mı?",
+      "back": "Is this twenty lira?",
+      "reading": ""
+    },
+    {
+      "id": "tr-043",
+      "front": "Yirmi beş yaşındayım.",
+      "back": "I'm twenty-five years old.",
+      "reading": ""
+    },
+    {
+      "id": "tr-044",
+      "front": "Otuz liram var.",
+      "back": "I have thirty lira.",
+      "reading": ""
+    },
+    {
+      "id": "tr-045",
+      "front": "Kırk lira çok pahalı.",
+      "back": "Forty lira is too expensive.",
+      "reading": ""
+    },
+    {
+      "id": "tr-046",
+      "front": "Elli lira ödedim.",
+      "back": "I paid fifty lira.",
+      "reading": ""
+    },
+    {
+      "id": "tr-047",
+      "front": "Altmış dakika bir saat eder.",
+      "back": "Sixty minutes make an hour.",
+      "reading": ""
+    },
+    {
+      "id": "tr-048",
+      "front": "Yetmiş lira yeter mi?",
+      "back": "Is seventy lira enough?",
+      "reading": ""
+    },
+    {
+      "id": "tr-049",
+      "front": "Seksen kilometre kaldı.",
+      "back": "Eighty kilometres remain.",
+      "reading": ""
+    },
+    {
+      "id": "tr-050",
+      "front": "Doksan lira tuttu.",
+      "back": "It came to ninety lira.",
+      "reading": ""
+    },
+    {
+      "id": "tr-051",
+      "front": "Saat kaç?",
+      "back": "What time is it?",
+      "reading": ""
+    },
+    {
+      "id": "tr-052",
+      "front": "Saat yedi buçuk.",
+      "back": "It's half past seven.",
+      "reading": ""
+    },
+    {
+      "id": "tr-053",
+      "front": "Saat sekizde kalkıyorum.",
+      "back": "I get up at eight.",
+      "reading": ""
+    },
+    {
+      "id": "tr-054",
+      "front": "Otobüs saat onda kalkıyor.",
+      "back": "The bus leaves at ten.",
+      "reading": ""
+    },
+    {
+      "id": "tr-055",
+      "front": "İki saat sonra görüşürüz.",
+      "back": "See you in two hours.",
+      "reading": ""
+    },
+    {
+      "id": "tr-056",
+      "front": "Üç gündür buradayım.",
+      "back": "I've been here for three days.",
+      "reading": ""
+    },
+    {
+      "id": "tr-057",
+      "front": "Yüz liram yok.",
+      "back": "I don't have a hundred lira.",
+      "reading": ""
+    },
+    {
+      "id": "tr-058",
+      "front": "İki yüz metre yürü.",
+      "back": "Walk two hundred metres.",
+      "reading": ""
+    },
+    {
+      "id": "tr-059",
+      "front": "Bin lira biriktirdim.",
+      "back": "I saved a thousand lira.",
+      "reading": ""
+    },
+    {
+      "id": "tr-060",
+      "front": "Kaç kardeşin var? İki kardeşim var.",
+      "back": "How many siblings do you have? I have two.",
+      "reading": ""
+    }
+  ]
+}

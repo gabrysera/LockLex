@@ -33,12 +33,12 @@ Contributing code, language decks, testing or simply sharing the project is just
 
 ## MVP
 
-1. Open LockLex and select a language and level (Georgian or Turkish, Level 1).
+1. Open LockLex and select a language and level (Georgian Level 1 or Turkish Levels 1–2).
 2. Preview today's ten cards, with original text, approximate pronunciation when available, and English meaning.
 3. Enable daily lock-screen updates. Android applies the wallpaper directly; iOS requires a one-time Shortcuts automation.
 4. Every local calendar day, a different batch of ten cards is selected; batches repeat after the deck is exhausted. Reopening the app on the same day does not change the selection.
 
-Both beginner decks contain 30 cards (greetings, numbers 1–10, and everyday expressions). Turkish uses its original Latin-based alphabet without a separate phonetic transcription. The initial batch depends on the local date, not installation time. Pronunciations are approximate and the deck should be reviewed by a Georgian speaker before release.
+Each deck contains 30 cards. Level 1 covers greetings, basic numbers and everyday expressions. Turkish Level 2 focuses on practical sentences with quantities, prices, times, ages and travel, with numbers written in words in both Turkish and English. Turkish uses its original Latin-based alphabet without a separate phonetic transcription. The initial batch depends on the local date, not installation time. Pronunciations are approximate and the deck should be reviewed by a Georgian speaker before release.
 
 ## Build locally
 

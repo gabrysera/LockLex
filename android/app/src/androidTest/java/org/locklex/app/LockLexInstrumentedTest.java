@@ -82,27 +82,30 @@ public class LockLexInstrumentedTest {
     }
 
     @Test public void turkishDeckSelectionAndRotation() throws Exception {
-        assertTrue(Deck.all(context).stream().anyMatch(d -> d.id.equals("tr-1")));
-        assertTrue(context.getSharedPreferences("locklex", 0).edit().putString("deckID", "tr-1").commit());
-        Deck deck = Deck.selected(context);
-        assertEquals("tr-1", deck.id);
-        assertEquals("Turkish", deck.language);
-        assertEquals(1, deck.level);
-        assertEquals(30, deck.cards.size());
-        Set<String> cycle = new HashSet<>();
-        for (int day = 0; day < 3; day++) {
-            List<Deck.Card> cards = deck.daily(DATE.plusDays(day));
-            assertEquals(10, cards.size());
-            cycle.addAll(ids(cards));
-        }
-        assertEquals(ids(deck.cards), cycle);
-        assertEquals(deck.daily(DATE), deck.daily(DATE.plusDays(3)));
-        Bitmap image = Wallpaper.render(context, deck, DATE);
-        try {
-            assertEquals(1080, image.getWidth());
-            assertTrue(image.getHeight() >= 1944);
-        } finally {
-            image.recycle();
+        for (int level = 1; level <= 2; level++) {
+            String deckId = "tr-" + level;
+            assertTrue(Deck.all(context).stream().anyMatch(d -> d.id.equals(deckId)));
+            assertTrue(context.getSharedPreferences("locklex", 0).edit().putString("deckID", deckId).commit());
+            Deck deck = Deck.selected(context);
+            assertEquals(deckId, deck.id);
+            assertEquals("Turkish", deck.language);
+            assertEquals(level, deck.level);
+            assertEquals(30, deck.cards.size());
+            Set<String> cycle = new HashSet<>();
+            for (int day = 0; day < 3; day++) {
+                List<Deck.Card> cards = deck.daily(DATE.plusDays(day));
+                assertEquals(10, cards.size());
+                cycle.addAll(ids(cards));
+                Bitmap image = Wallpaper.render(context, deck, DATE.plusDays(day));
+                try {
+                    assertEquals(1080, image.getWidth());
+                    assertTrue(image.getHeight() >= 1944);
+                } finally {
+                    image.recycle();
+                }
+            }
+            assertEquals(ids(deck.cards), cycle);
+            assertEquals(deck.daily(DATE), deck.daily(DATE.plusDays(3)));
         }
     }
 

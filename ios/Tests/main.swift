@@ -1,5 +1,5 @@
 import Foundation
-for filename in ["georgian-1.json", "turkish-1.json"] {
+for filename in ["georgian-1.json", "turkish-1.json", "turkish-2.json"] {
 let data = try Data(contentsOf: URL(fileURLWithPath: "decks/" + filename))
 let deck = try JSONDecoder().decode(Deck.self, from: data)
 let utc = TimeZone(secondsFromGMT: 0)!
