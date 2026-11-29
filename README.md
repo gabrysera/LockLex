@@ -6,12 +6,12 @@ Learn a language every time you look at your locked phone — no unlocking requi
 
 ## MVP
 
-1. Open LockLex and select a language and level (initially Georgian, Level 1).
-2. Preview today's ten cards, with original text, approximate pronunciation and English meaning.
+1. Open LockLex and select a language and level (Georgian or Turkish, Level 1).
+2. Preview today's ten cards, with original text, approximate pronunciation when available, and English meaning.
 3. Enable daily lock-screen updates. Android applies the wallpaper directly; iOS requires a one-time Shortcuts automation.
 4. Every local calendar day, a different batch of ten cards is selected; batches repeat after the deck is exhausted. Reopening the app on the same day does not change the selection.
 
-The first deck contains 30 cards (greetings, numbers 1–10, and everyday expressions). The initial batch depends on the local date, not installation time. Pronunciations are approximate and the deck should be reviewed by a Georgian speaker before release.
+Both beginner decks contain 30 cards (greetings, numbers 1–10, and everyday expressions). Turkish uses its original Latin-based alphabet without a separate phonetic transcription. The initial batch depends on the local date, not installation time. Pronunciations are approximate and the deck should be reviewed by a Georgian speaker before release.
 
 ## Build locally
 

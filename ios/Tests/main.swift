@@ -1,5 +1,6 @@
 import Foundation
-let data = try Data(contentsOf: URL(fileURLWithPath: "decks/georgian-1.json"))
+for filename in ["georgian-1.json", "turkish-1.json"] {
+let data = try Data(contentsOf: URL(fileURLWithPath: "decks/" + filename))
 let deck = try JSONDecoder().decode(Deck.self, from: data)
 let utc = TimeZone(secondsFromGMT: 0)!
 let first = Date(timeIntervalSince1970: 0)
@@ -12,4 +13,5 @@ precondition(a == deck.dailyCards(on: first.addingTimeInterval(80000), timeZone:
 precondition(a == deck.dailyCards(on: first.addingTimeInterval(259200), timeZone: utc))
 precondition(c == deck.dailyCards(on: first.addingTimeInterval(-1), timeZone: utc))
 precondition(b == deck.dailyCards(on: first.addingTimeInterval(82800), timeZone: TimeZone(secondsFromGMT: 7200)!))
-print("PASS: Swift deck rotation, repeat, pre-epoch and local time zone")
+print("PASS: \(filename) Swift deck rotation, repeat, pre-epoch and local time zone")
+}

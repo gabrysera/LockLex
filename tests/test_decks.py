@@ -32,12 +32,21 @@ class DeckTests(unittest.TestCase):
                 if 'reading' in card:
                     self.assertIsInstance(card['reading'], str)
         self.assertIn('ka-1', ids)
+        self.assertIn('tr-1', ids)
 
     def test_georgian_level_one(self):
         deck = json.loads((ROOT / 'decks/georgian-1.json').read_text(encoding='utf-8'))
         self.assertEqual(len(deck['cards']), 30)
         self.assertTrue(all(any('\u10d0' <= ch <= '\u10ff' for ch in c['front']) for c in deck['cards']))
         self.assertEqual([c['back'] for c in deck['cards'][10:20]], [f'{name} ({i})' for i, name in enumerate('One Two Three Four Five Six Seven Eight Nine Ten'.split(), 1)])
+
+    def test_turkish_level_one(self):
+        deck = json.loads((ROOT / 'decks/turkish-1.json').read_text(encoding='utf-8'))
+        self.assertEqual((deck['id'], deck['languageCode'], deck['level']), ('tr-1', 'tr', 1))
+        self.assertEqual(deck['translationLanguageCode'], 'en')
+        self.assertEqual(len(deck['cards']), 30)
+        self.assertEqual([c['front'] for c in deck['cards'][10:20]], 'Bir İki Üç Dört Beş Altı Yedi Sekiz Dokuz On'.split())
+        self.assertEqual(len({c['front'] for c in deck['cards']}), 30)
 
 if __name__ == '__main__':
     unittest.main()

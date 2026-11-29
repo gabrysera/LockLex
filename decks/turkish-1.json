@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "id": "tr-1",
+  "language": "Turkish",
+  "languageCode": "tr",
+  "translationLanguageCode": "en",
+  "level": 1,
+  "title": "Turkish — Level 1",
+  "cards": [
+    {
+      "id": "tr-001",
+      "front": "Merhaba",
+      "back": "Hello",
+      "reading": ""
+    },
+    {
+      "id": "tr-002",
+      "front": "Nasılsın?",
+      "back": "How are you? (informal)",
+      "reading": ""
+    },
+    {
+      "id": "tr-003",
+      "front": "İyiyim",
+      "back": "I'm well",
+      "reading": ""
+    },
+    {
+      "id": "tr-004",
+      "front": "Teşekkür ederim",
+      "back": "Thank you",
+      "reading": ""
+    },
+    {
+      "id": "tr-005",
+      "front": "Evet",
+      "back": "Yes",
+      "reading": ""
+    },
+    {
+      "id": "tr-006",
+      "front": "Hayır",
+      "back": "No",
+      "reading": ""
+    },
+    {
+      "id": "tr-007",
+      "front": "Affedersiniz",
+      "back": "Excuse me",
+      "reading": ""
+    },
+    {
+      "id": "tr-008",
+      "front": "Görüşürüz",
+      "back": "See you",
+      "reading": ""
+    },
+    {
+      "id": "tr-009",
+      "front": "Adın ne?",
+      "back": "What's your name? (informal)",
+      "reading": ""
+    },
+    {
+      "id": "tr-010",
+      "front": "Benim adım…",
+      "back": "My name is…",
+      "reading": ""
+    },
+    {
+      "id": "tr-011",
+      "front": "Bir",
+      "back": "One (1)",
+      "reading": ""
+    },
+    {
+      "id": "tr-012",
+      "front": "İki",
+      "back": "Two (2)",
+      "reading": ""
+    },
+    {
+      "id": "tr-013",
+      "front": "Üç",
+      "back": "Three (3)",
+      "reading": ""
+    },
+    {
+      "id": "tr-014",
+      "front": "Dört",
+      "back": "Four (4)",
+      "reading": ""
+    },
+    {
+      "id": "tr-015",
+      "front": "Beş",
+      "back": "Five (5)",
+      "reading": ""
+    },
+    {
+      "id": "tr-016",
+      "front": "Altı",
+      "back": "Six (6)",
+      "reading": ""
+    },
+    {
+      "id": "tr-017",
+      "front": "Yedi",
+      "back": "Seven (7)",
+      "reading": ""
+    },
+    {
+      "id": "tr-018",
+      "front": "Sekiz",
+      "back": "Eight (8)",
+      "reading": ""
+    },
+    {
+      "id": "tr-019",
+      "front": "Dokuz",
+      "back": "Nine (9)",
+      "reading": ""
+    },
+    {
+      "id": "tr-020",
+      "front": "On",
+      "back": "Ten (10)",
+      "reading": ""
+    },
+    {
+      "id": "tr-021",
+      "front": "Günaydın",
+      "back": "Good morning",
+      "reading": ""
+    },
+    {
+      "id": "tr-022",
+      "front": "İyi akşamlar",
+      "back": "Good evening",
+      "reading": ""
+    },
+    {
+      "id": "tr-023",
+      "front": "Nerelisin?",
+      "back": "Where are you from? (informal)",
+      "reading": ""
+    },
+    {
+      "id": "tr-024",
+      "front": "İtalya'dan geliyorum",
+      "back": "I'm from Italy",
+      "reading": ""
+    },
+    {
+      "id": "tr-025",
+      "front": "Anlamıyorum",
+      "back": "I don't understand",
+      "reading": ""
+    },
+    {
+      "id": "tr-026",
+      "front": "Bilmiyorum",
+      "back": "I don't know",
+      "reading": ""
+    },
+    {
+      "id": "tr-027",
+      "front": "Su",
+      "back": "Water",
+      "reading": ""
+    },
+    {
+      "id": "tr-028",
+      "front": "Ekmek",
+      "back": "Bread",
+      "reading": ""
+    },
+    {
+      "id": "tr-029",
+      "front": "Ne kadar?",
+      "back": "How much?",
+      "reading": ""
+    },
+    {
+      "id": "tr-030",
+      "front": "… nerede?",
+      "back": "Where is …?",
+      "reading": ""
+    }
+  ]
+}
