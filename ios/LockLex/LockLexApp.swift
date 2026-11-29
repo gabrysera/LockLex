@@ -20,6 +20,9 @@ struct ContentView: View {
     @AppStorage("shortcutHasCompleted") private var shortcutHasCompleted = false
     @State private var setupOpen = false
     @State private var shortcutStatus = ""
+    @AppStorage("dailySetupConfirmed") private var dailySetupConfirmed = false
+    @State private var continueSetupAfterRun = false
+    @State private var showHelp = false
     @Environment(\.openURL) private var openURL
 
     private var selected: Deck? { decks.first(where: { $0.id == draftDeckID }) ?? savedDeck }
@@ -31,7 +34,14 @@ struct ContentView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     if let selected {
-                        Text("Choose your daily vocabulary").font(.headline)
+                        Text(dailySetupConfirmed ? "Your daily vocabulary" : "Learn a little every day")
+                            .font(.title2.bold())
+                        if !dailySetupConfirmed {
+                            Text("Choose a language, a level and enable daily wallpapers.")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        Text(dailySetupConfirmed ? "Language" : "1. Choose your language")
+                            .font(.subheadline.weight(.semibold))
                         Picker("Language", selection: Binding(get: { selected.language }, set: { language in
                             if let first = decks.first(where: { $0.language == language }) { draftDeckID = first.id }
                         })) {
@@ -41,6 +51,8 @@ struct ContentView: View {
                         .padding(10).frame(maxWidth: .infinity, alignment: .leading)
                         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
                         .accessibilityIdentifier("languagePicker")
+                        Text(dailySetupConfirmed ? "Difficulty" : "2. Choose your difficulty")
+                            .font(.subheadline.weight(.semibold))
                         Picker("Level", selection: $draftDeckID) {
                             ForEach(decks.filter { $0.language == selected.language }) { Text("Level \($0.level)").tag($0.id) }
                         }
@@ -52,7 +64,7 @@ struct ContentView: View {
                             Label("Active: \(savedDeck?.title ?? "None")", systemImage: "checkmark.circle.fill")
                                 .font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
                                 .accessibilityIdentifier("activeDeck")
-                            Text(hasChanges ? "Unsaved selection — daily updates still use the active deck." : "Selection saved for daily updates.")
+                            Text(hasChanges ? "Save to use this deck for future wallpapers." : "Selection saved.")
                                 .font(.caption).foregroundStyle(.secondary)
                             HStack {
                                 Button("Save selection") { deckID = selected.id }
@@ -67,10 +79,10 @@ struct ContentView: View {
                         }.padding(12).frame(maxWidth: .infinity, alignment: .leading)
                             .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
                         Button {
-                            if shortcutHasCompleted { runWallpaperShortcut() }
+                            if dailySetupConfirmed && shortcutHasCompleted { runWallpaperShortcut() }
                             else { setupOpen = true }
                         } label: {
-                            Label("Apply wallpaper now", systemImage: "lock.iphone")
+                            Label(dailySetupConfirmed ? "Apply wallpaper now" : "3. Enable automatic updates", systemImage: "lock.iphone")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent).controlSize(.large)
@@ -89,23 +101,30 @@ struct ContentView: View {
                         .accessibilityIdentifier("wallpaperPreview")
                         Button("Full-screen preview") { previewOpen = true }
                             .buttonStyle(.bordered)
-                        Text("Preview only — not installed on your lock screen. After saving a new deck, tap Apply wallpaper now or wait for the next scheduled run.")
+                        Text("Preview only. Save your selection to use it for future updates.")
                             .font(.caption).foregroundStyle(.secondary)
-                        Text("Automatic lock screen setup").font(.headline)
-                        Text("One-time setup with Apple's Shortcuts app. Daily updates use the saved language and level.")
-                            .font(.subheadline)
-                        Button("Set up automatic updates") { setupOpen = true }
-                            .buttonStyle(.bordered)
-                            .accessibilityIdentifier("shortcutSetup")
-                        Button("Open Shortcuts") { openShortcuts() }
-                            .buttonStyle(.bordered)
-                        Text("Set it manually").font(.headline)
-                        Button("Save wallpaper to Photos") {
-                            let image = Wallpaper.render(savedDeck ?? selected, date: date)
-                            Task { await saveWallpaper(image) }
-                        }.buttonStyle(.bordered).disabled(hasChanges)
-                        Text("Save your language selection first. After saving the image, use Settings → Wallpaper → Add New Wallpaper → Photos. Customize Home Screen separately to preserve it. This does not enable daily rotation.")
-                            .font(.caption).foregroundStyle(.secondary)
+                        DisclosureGroup("Wallpaper settings & help", isExpanded: $showHelp) {
+                            VStack(alignment: .leading, spacing: 12) {
+                                Text(dailySetupConfirmed ? "Daily setup confirmed by you. iOS controls the schedule." : "Daily updates have not been confirmed yet.")
+                                    .font(.caption).foregroundStyle(.secondary)
+                                Button("Manage automatic updates") { setupOpen = true }
+                                    .accessibilityIdentifier("shortcutSetup")
+                                Button("Open Shortcuts") { openShortcuts() }
+                                Button("Save wallpaper to Photos") {
+                                    let image = Wallpaper.render(savedDeck ?? selected, date: date)
+                                    Task { await saveWallpaper(image) }
+                                }.disabled(hasChanges)
+                                Text("To stop updates, disable the automation in Shortcuts, then reset setup here. Exporting a photo does not enable daily updates.")
+                                    .font(.caption).foregroundStyle(.secondary)
+                                Button("Reset setup status", role: .destructive) {
+                                    dailySetupConfirmed = false
+                                    shortcutHasCompleted = false
+                                    shortcutPendingToken = ""
+                                    continueSetupAfterRun = false
+                                    shortcutStatus = "Setup reset. Existing iOS automations are not deleted."
+                                }
+                            }.buttonStyle(.bordered).padding(.top, 8)
+                        }.accessibilityIdentifier("wallpaperHelp")
                         .fullScreenCover(isPresented: $previewOpen) {
                             MockLockScreen(image: Wallpaper.render(selected, date: date))
                         }
@@ -114,9 +133,20 @@ struct ContentView: View {
             }.navigationTitle("LockLex")
             .sheet(isPresented: $setupOpen) {
                 ShortcutSetupView(
+                    shortcutTested: shortcutHasCompleted,
                     onOpen: { openShortcuts() },
-                    onInstall: { if let url = WallpaperShortcut.installURL { openURL(url) } },
-                    onRun: { setupOpen = false; runWallpaperShortcut() }
+                    onInstall: { if let url = WallpaperShortcut.installURL { openExternal(url) } },
+                    onInstallAutomation: { if let url = WallpaperShortcut.automationInstallURL { openExternal(url) } },
+                    onRun: {
+                        continueSetupAfterRun = true
+                        setupOpen = false
+                        runWallpaperShortcut()
+                    },
+                    onConfirm: {
+                        dailySetupConfirmed = true
+                        setupOpen = false
+                        shortcutStatus = "Daily setup confirmed. iOS manages the schedule."
+                    }
                 )
             }
             .alert("LockLex", isPresented: $showMessage) { Button("OK", role: .cancel) {} } message: { Text(message ?? "") }
@@ -129,6 +159,10 @@ struct ContentView: View {
 
     private func openShortcuts() {
         guard let url = URL(string: "shortcuts://") else { return }
+        openExternal(url)
+    }
+
+    private func openExternal(_ url: URL) {
         openURL(url) { accepted in
             if !accepted {
                 message = "Shortcuts is unavailable here. Open it on your iPhone."
@@ -145,6 +179,7 @@ struct ContentView: View {
         openURL(WallpaperShortcut.runURL(token: token)) { accepted in
             if !accepted && shortcutPendingToken == token {
                 shortcutPendingToken = ""
+                continueSetupAfterRun = false
                 shortcutStatus = "Shortcuts could not be opened. Check setup on a real iPhone."
                 setupOpen = true
             }
@@ -157,11 +192,16 @@ struct ContentView: View {
         switch outcome {
         case .success:
             shortcutHasCompleted = true
-            shortcutStatus = "Shortcut finished. Check your lock screen to confirm the wallpaper."
+            shortcutStatus = "Wallpaper shortcut finished. Check your lock screen."
+            if continueSetupAfterRun && !dailySetupConfirmed { setupOpen = true }
+            continueSetupAfterRun = false
         case .cancelled:
+            continueSetupAfterRun = false
             shortcutStatus = "Wallpaper shortcut cancelled."
         case .failed(let reason):
             shortcutHasCompleted = false
+            dailySetupConfirmed = false
+            continueSetupAfterRun = false
             shortcutStatus = reason.map { "Shortcut failed: " + $0 } ?? "Shortcut failed. Check the setup."
             setupOpen = true
         }
@@ -216,41 +256,69 @@ private struct MockLockScreen: View {
 
 private struct ShortcutSetupView: View {
     @Environment(\.dismiss) private var dismiss
+    let shortcutTested: Bool
     let onOpen: () -> Void
     let onInstall: () -> Void
+    let onInstallAutomation: () -> Void
     let onRun: () -> Void
+    let onConfirm: () -> Void
+    @State private var confirmed = false
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Text("Set up once, then use Apply wallpaper now or let iOS run the shortcut each day.")
-                        .font(.subheadline)
-                    Text("1. Create or install LockLex").font(.headline)
-                    if WallpaperShortcut.installURL != nil {
-                        Button("Add LockLex shortcut", action: onInstall)
-                            .buttonStyle(.borderedProminent)
+                VStack(alignment: .leading, spacing: 20) {
+                    Image(systemName: shortcutTested ? "calendar.badge.clock" : "lock.iphone")
+                        .font(.system(size: 44)).foregroundStyle(Color.accentColor)
+                        .accessibilityHidden(true)
+                    Text(shortcutTested ? "Make it daily" : "Enable your lock screen")
+                        .font(.largeTitle.bold())
+                    Text(shortcutTested ? "One final approval, then your saved vocabulary can refresh every day." : "Apple needs your permission once to change your wallpaper.")
+                        .foregroundStyle(.secondary)
+                    if !shortcutTested {
+                        if WallpaperShortcut.installURL != nil {
+                            Button("Add LockLex shortcut", action: onInstall)
+                                .buttonStyle(.borderedProminent).controlSize(.large)
+                            Text("Approve Add Shortcut in the Apple screen, then return here.")
+                                .font(.subheadline)
+                        } else {
+                            Text("A ready-made shortcut is not available yet. Create it once:")
+                                .font(.subheadline)
+                            Text("Open Shortcuts → +. Name it LockLex. Add Get Daily Wallpaper from LockLex, then Set Wallpaper Photo. Use the first action's image, select only the Lock Screen and disable preview if offered.")
+                                .font(.subheadline)
+                            Button("Open Shortcuts", action: onOpen).buttonStyle(.borderedProminent)
+                        }
+                        Button("Test wallpaper", action: onRun)
+                            .buttonStyle(.bordered).controlSize(.large)
+                            .accessibilityIdentifier("runWallpaperShortcut")
+                        Text("Approve any Apple prompts and check your lock screen. Testing the shortcut does not schedule daily updates.")
+                            .font(.footnote).foregroundStyle(.secondary)
                     } else {
-                        Text("In Shortcuts, tap +, name the shortcut exactly LockLex, add Get Daily Wallpaper from LockLex, then add Set Wallpaper Photo. Use the generated image as its input. Choose your Lock Screen, not your Home Screen. Turn off preview if available. Save the shortcut.")
-                            .font(.subheadline)
+                        if WallpaperShortcut.automationInstallURL != nil {
+                            Button("Add daily automation", action: onInstallAutomation)
+                                .buttonStyle(.borderedProminent).controlSize(.large)
+                            Text("Approve the shared daily automation and return here.")
+                                .font(.subheadline)
+                        } else {
+                            Text("In Shortcuts → Automation → + → Time of Day, choose a daily time and Run Immediately. Select LockLex (or Run Shortcut → LockLex). Save.")
+                                .font(.subheadline)
+                            Button("Open Shortcuts", action: onOpen).buttonStyle(.borderedProminent)
+                        }
+                        Toggle("I checked my lock screen and enabled the daily automation", isOn: $confirmed)
+                            .accessibilityIdentifier("confirmDailySetup")
+                        Button("Finish setup", action: onConfirm)
+                            .buttonStyle(.borderedProminent).controlSize(.large)
+                            .disabled(!confirmed)
+                            .accessibilityIdentifier("finishDailySetup")
+                        Button("Test wallpaper again", action: onRun).buttonStyle(.bordered)
                     }
-                    Button("Open Shortcuts", action: onOpen).buttonStyle(.bordered)
-                    Text("2. Test the shortcut").font(.headline)
-                    Text("Run it once and grant any permissions iOS requests. The app will receive a completion or error response. Check the actual lock screen.")
-                        .font(.subheadline)
-                    Button("Run LockLex shortcut", action: onRun)
-                        .buttonStyle(.borderedProminent)
-                        .accessibilityIdentifier("runWallpaperShortcut")
-                    Text("3. Schedule daily updates").font(.headline)
-                    Text("In Shortcuts → Automation → + → Time of Day, choose a time, Daily, and Run Immediately. Select the LockLex shortcut (or use Run Shortcut and choose LockLex). Save. To stop updates, disable the automation.")
-                        .font(.subheadline)
-                    Text("No new shortcut is needed when you change language. Appetize may not provide Shortcuts or wallpaper actions.")
+                    Text("You can skip for now. Changing language never requires a new shortcut.")
                         .font(.footnote).foregroundStyle(.secondary)
-                }.padding(20)
+                }.padding(24)
             }
-            .navigationTitle("Wallpaper setup")
+            .navigationTitle("Automatic updates")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Not now") { dismiss() } } }
         }
     }
 }

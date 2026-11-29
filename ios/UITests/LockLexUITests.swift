@@ -28,15 +28,18 @@ final class LockLexUITests: XCTestCase {
         full.lifetime = .keepAlways
         add(full)
         for _ in 0..<5 {
-            if app.staticTexts["Automatic lock screen setup"].isHittable { break }
-            app.swipeUp()
+            if app.descendants(matching: .any).matching(identifier: "applyWallpaperNow").firstMatch.isHittable { break }
+            app.swipeDown()
         }
-        XCTAssertTrue(app.staticTexts["Automatic lock screen setup"].exists)
-        XCTAssertTrue(app.buttons["Open Shortcuts"].exists)
+        let apply = app.buttons["applyWallpaperNow"]
+        XCTAssertTrue(apply.exists)
+        apply.tap()
+        XCTAssertTrue(app.buttons["runWallpaperShortcut"].waitForExistence(timeout: 10))
         let setup = XCTAttachment(screenshot: app.screenshot())
-        setup.name = "LockLex-shortcuts-setup"
+        setup.name = "LockLex-guided-setup"
         setup.lifetime = .keepAlways
         add(setup)
+        app.buttons["Not now"].tap()
         app.terminate()
         app.launch()
         XCTAssertTrue(preview.waitForExistence(timeout: 20))

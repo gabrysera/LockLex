@@ -2,6 +2,10 @@
 
 The app provides an App Intent named **Get Daily Wallpaper**. It renders the last saved deck for the current date, without opening LockLex. Apple's **Set Wallpaper Photo** action performs the actual wallpaper change.
 
+## User experience
+
+The main screen guides language, level and enablement. The first setup screen installs or creates the shortcut and tests it. A successful callback opens the scheduling step; the user must confirm the real lock screen and enablement. The app cannot inspect Apple's automation schedule. After confirmation, the main button applies the saved deck immediately. The settings and help disclosure offers manual photo export, troubleshooting and reset. Resetting status does not delete Apple's automation.
+
 ## Create the shortcut on a physical iPhone
 
 1. Install and launch LockLex, choose a language and level, and save.
@@ -15,7 +19,7 @@ The app provides an App Intent named **Get Daily Wallpaper**. It renders the las
 
 From the verified LockLex shortcut's Share menu choose Copy iCloud Link. In ios/project.yml under the app target's info.properties add LockLexShortcutInstallURL with the actual https://www.icloud.com/shortcuts/... value. Rebuild and verify the Add LockLex shortcut button on a second device. Do not use Git Wallpaper's import link; it points to another app's intent. Until a genuine link is supplied, manual creation is supported.
 
-The reference Git Wallpaper project also offers an automation import link on iOS 27+, according to its README. LockLex supports iOS 17+ and does not yet publish a shared automation link. Use the manual scheduling instructions on all supported versions until a separately verified automation is available.
+The reference Git Wallpaper project also offers an automation import link on iOS 27+, according to its README. LockLex supports iOS 17+ and does not yet publish a shared automation link. Use the manual scheduling instructions on all supported versions until a separately verified automation is available. Once verified, add its distinct iCloud URL as LockLexAutomationInstallURL under the app target's info.properties in ios/project.yml. The app only offers this import on iOS 27 or newer; test the actual version and share link on a second device.
 
 ## Tests and limits
 

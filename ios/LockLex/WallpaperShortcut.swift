@@ -60,6 +60,14 @@ enum WallpaperShortcut {
               !url.pathComponents[2].isEmpty else { return nil }
         return url
     }
+    static func automationLink(_ value: String?, majorVersion: Int) -> URL? {
+        guard majorVersion >= 27 else { return nil }
+        return sharedLink(value)
+    }
+    static var automationInstallURL: URL? {
+        automationLink(Bundle.main.object(forInfoDictionaryKey: "LockLexAutomationInstallURL") as? String,
+                       majorVersion: ProcessInfo.processInfo.operatingSystemVersion.majorVersion)
+    }
     static var installURL: URL? {
         sharedLink(Bundle.main.object(forInfoDictionaryKey: "LockLexShortcutInstallURL") as? String)
     }

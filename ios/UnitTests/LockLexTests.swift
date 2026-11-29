@@ -151,6 +151,9 @@ final class LockLexTests: XCTestCase {
         XCTAssertNil(WallpaperShortcut.sharedLink(nil))
         XCTAssertNil(WallpaperShortcut.sharedLink("https://example.com/shortcuts/test"))
         XCTAssertNotNil(WallpaperShortcut.sharedLink("https://www.icloud.com/shortcuts/test"))
+        XCTAssertNil(WallpaperShortcut.automationLink("https://www.icloud.com/shortcuts/test", majorVersion: 26))
+        XCTAssertNotNil(WallpaperShortcut.automationLink("https://www.icloud.com/shortcuts/test", majorVersion: 27))
+        XCTAssertNil(WallpaperShortcut.automationLink(nil, majorVersion: 27))
         let types = try XCTUnwrap(Bundle.main.object(forInfoDictionaryKey: "CFBundleURLTypes") as? [[String: Any]])
         XCTAssertTrue(types.contains { ($0["CFBundleURLSchemes"] as? [String])?.contains("locklex") == true })
     }
