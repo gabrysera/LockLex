@@ -18,8 +18,17 @@ final class LockLexUITests: XCTestCase {
         attachment.name = "LockLex-main-screen"
         attachment.lifetime = .keepAlways
         add(attachment)
-        app.swipeUp()
-        XCTAssertTrue(app.staticTexts["Automatic lock screen setup"].waitForExistence(timeout: 5))
+        preview.tap()
+        let close = app.buttons["closeFullScreenPreview"]
+        XCTAssertTrue(close.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Simulated lock screen"].exists)
+        close.tap()
+        for _ in 0..<5 {
+            if app.staticTexts["Automatic lock screen setup"].isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(app.staticTexts["Automatic lock screen setup"].exists)
+        XCTAssertTrue(app.buttons["Open Shortcuts"].exists)
         let setup = XCTAttachment(screenshot: app.screenshot())
         setup.name = "LockLex-shortcuts-setup"
         setup.lifetime = .keepAlways

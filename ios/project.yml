@@ -19,6 +19,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: LockLex
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Save your generated wallpaper to Photos when requested."
         SWIFT_VERSION: 5.0
         TARGETED_DEVICE_FAMILY: 1
         MARKETING_VERSION: 0.1.0

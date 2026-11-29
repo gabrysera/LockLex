@@ -14,15 +14,15 @@ final class Wallpaper {
         Bitmap bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap); canvas.drawColor(Color.rgb(14,19,26));
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG); paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
-        float left = w * .09f, usable = w - left * 2, top = h * .32f;
+        float left = w * .065f, usable = w - left * 2, top = h * .29f;
         List<Deck.Card> cards = deck.daily(date);
-        float row = h * .50f / Math.max(cards.size(), 1);
-        draw(canvas, paint, deck.title.toUpperCase(java.util.Locale.ROOT), left, top - 48, usable, 28, Color.LTGRAY);
+        float row = h * .60f / Math.max(cards.size(), 1);
+        draw(canvas, paint, deck.title.toUpperCase(java.util.Locale.ROOT), left, top - 44, usable, 29, Color.LTGRAY);
         for (int i = 0; i < cards.size(); i++) {
             Deck.Card c = cards.get(i); float y = top + i * row;
-            draw(canvas, paint, c.front(), left, y, usable, Math.min(48, row * .43f), Color.WHITE);
+            draw(canvas, paint, c.front(), left, y, usable, Math.min(54, row * .42f), Color.WHITE);
             String translation = c.reading().isEmpty() ? c.back() : c.reading() + "  ·  " + c.back();
-            draw(canvas, paint, translation, left, y + row * .47f, usable, Math.min(32, row * .30f), Color.rgb(161,196,199));
+            draw(canvas, paint, translation, left, y + row * .52f, usable, Math.min(37, row * .30f), Color.rgb(178,214,217));
         }
         return bitmap;
     }

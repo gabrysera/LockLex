@@ -13,10 +13,10 @@ import UIKit
             UIColor(red: 0.055, green: 0.075, blue: 0.10, alpha: 1).setFill()
             context.fill(CGRect(origin: .zero, size: size))
             let cards = deck.dailyCards(on: date)
-            let left = width * 0.09
+            let left = width * 0.065
             let usable = width - 2 * left
-            let top = height * 0.32
-            let rowHeight = height * 0.50 / CGFloat(max(cards.count, 1))
+            let top = height * 0.29
+            let rowHeight = height * 0.60 / CGFloat(max(cards.count, 1))
             func draw(_ text: String, x: CGFloat, y: CGFloat, maxWidth: CGFloat, fontSize: CGFloat, color: UIColor) {
                 var size = fontSize
                 var attrs: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: size), .foregroundColor: color]
@@ -26,12 +26,12 @@ import UIKit
                 }
                 (text as NSString).draw(at: CGPoint(x: x, y: y), withAttributes: attrs)
             }
-            draw(deck.title.uppercased(), x: left, y: top - 56, maxWidth: usable, fontSize: 28, color: .lightGray)
+            draw(deck.title.uppercased(), x: left, y: top - 48, maxWidth: usable, fontSize: 29, color: .lightGray)
             for (i, card) in cards.enumerated() {
                 let y = top + CGFloat(i) * rowHeight
-                draw(card.front, x: left, y: y, maxWidth: usable, fontSize: min(48, rowHeight * 0.43), color: .white)
-                let translation = [card.reading, card.back].compactMap { $0 }.joined(separator: "  ·  ")
-                draw(translation, x: left, y: y + rowHeight * 0.47, maxWidth: usable, fontSize: min(32, rowHeight * 0.30), color: UIColor(red: 0.63, green: 0.77, blue: 0.78, alpha: 1))
+                draw(card.front, x: left, y: y, maxWidth: usable, fontSize: min(54, rowHeight * 0.42), color: .white)
+                let translation = [card.reading ?? "", card.back].filter { !$0.isEmpty }.joined(separator: "  ·  ")
+                draw(translation, x: left, y: y + rowHeight * 0.52, maxWidth: usable, fontSize: min(37, rowHeight * 0.30), color: UIColor(red: 0.70, green: 0.84, blue: 0.85, alpha: 1))
             }
         }
     }
