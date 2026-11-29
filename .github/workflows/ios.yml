@@ -79,6 +79,25 @@ jobs:
           xcrun simctl launch "$SIM" org.locklex.app
           sleep 3
           xcrun simctl io "$SIM" screenshot "$RUNNER_TEMP/locklex-artifacts/main-screen.png"
+      - name: Package simulator app
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/locklex-derived/Build/Products/Debug-iphonesimulator/LockLex.app"
+          out="$RUNNER_TEMP/locklex-simulator-download"
+          mkdir -p "$out"
+          test -f "$app/Info.plist"
+          test -f "$app/decks/georgian-1.json"
+          test -f "$app/decks/turkish-1.json"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleSupportedPlatforms:0' "$app/Info.plist" | grep -qx iPhoneSimulator
+          ditto -c -k --keepParent --norsrc "$app" "$out/LockLex-iOS-Simulator.zip"
+          unzip -tq "$out/LockLex-iOS-Simulator.zip"
+      - name: Upload simulator app for interactive testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: LockLex-iOS-Simulator-app
+          path: ${{ runner.temp }}/locklex-simulator-download/LockLex-iOS-Simulator.zip
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload simulator diagnostics and images
         if: always()
         uses: actions/upload-artifact@v4
@@ -115,7 +134,7 @@ jobs:
           mkdir -p "$stage/Payload" "$out"
           test -d "$app"
           ditto "$app" "$stage/Payload/LockLex.app"
-          xcrun lipo -verify_arch arm64 "$stage/Payload/LockLex.app/LockLex"
+          xcrun lipo "$stage/Payload/LockLex.app/LockLex" -verify_arch arm64
           ditto -c -k --keepParent "$stage/Payload" "$out/LockLex.ipa"
           python3 ios/ci/verify_ipa.py "$out/LockLex.ipa"
           cd "$out"
