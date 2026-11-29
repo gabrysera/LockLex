@@ -12,6 +12,15 @@ targets:
       - path: ../decks
         type: folder
         buildPhase: resources
+    info:
+      path: LockLex/Info.plist
+      properties:
+        CFBundleDisplayName: LockLex
+        UILaunchScreen: {}
+        NSPhotoLibraryAddUsageDescription: "Save your generated wallpaper to Photos when requested."
+        CFBundleURLTypes:
+          - CFBundleURLName: org.locklex.app.wallpaper
+            CFBundleURLSchemes: [locklex]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.locklex.app

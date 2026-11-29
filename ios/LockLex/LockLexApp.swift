@@ -16,6 +16,10 @@ struct ContentView: View {
     @State private var previewOpen = false
     @State private var message: String?
     @State private var showMessage = false
+    @AppStorage("shortcutPendingToken") private var shortcutPendingToken = ""
+    @AppStorage("shortcutHasCompleted") private var shortcutHasCompleted = false
+    @State private var setupOpen = false
+    @State private var shortcutStatus = ""
     @Environment(\.openURL) private var openURL
 
     private var selected: Deck? { decks.first(where: { $0.id == draftDeckID }) ?? savedDeck }
@@ -62,6 +66,19 @@ struct ContentView: View {
                             }
                         }.padding(12).frame(maxWidth: .infinity, alignment: .leading)
                             .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                        Button {
+                            if shortcutHasCompleted { runWallpaperShortcut() }
+                            else { setupOpen = true }
+                        } label: {
+                            Label("Apply wallpaper now", systemImage: "lock.iphone")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent).controlSize(.large)
+                        .disabled(hasChanges)
+                        .accessibilityIdentifier("applyWallpaperNow")
+                        if !shortcutStatus.isEmpty {
+                            Text(shortcutStatus).font(.caption).foregroundStyle(.secondary)
+                        }
                         Button { previewOpen = true } label: {
                             Image(uiImage: Wallpaper.render(selected, date: date))
                                 .resizable().scaledToFit().frame(maxHeight: 500)
@@ -72,20 +89,16 @@ struct ContentView: View {
                         .accessibilityIdentifier("wallpaperPreview")
                         Button("Full-screen preview") { previewOpen = true }
                             .buttonStyle(.bordered)
-                        Text("Preview only — not installed on your lock screen. After saving a new deck, run your Shortcut manually to update today’s wallpaper; otherwise it updates at the next scheduled run.")
+                        Text("Preview only — not installed on your lock screen. After saving a new deck, tap Apply wallpaper now or wait for the next scheduled run.")
                             .font(.caption).foregroundStyle(.secondary)
                         Text("Automatic lock screen setup").font(.headline)
-                        Text("Shortcuts (Comandi Rapidi in Italian) is Apple's free automation app. iOS requires one-time setup. If it is unavailable in your simulator, test on a real iPhone.")
+                        Text("One-time setup with Apple's Shortcuts app. Daily updates use the saved language and level.")
                             .font(.subheadline)
-                        Button("Open Shortcuts") {
-                            if let url = URL(string: "shortcuts://") {
-                                openURL(url) { accepted in
-                                    if !accepted { message = "Shortcuts is unavailable here. Open it on your iPhone."; showMessage = true }
-                                }
-                            }
-                        }.buttonStyle(.borderedProminent)
-                        Text("1. In Settings → Wallpaper, create a Photos lock screen if needed.\n2. In Shortcuts → Automation → + → Time of Day, choose Daily and Run Immediately.\n3. Add Get Daily Wallpaper from LockLex, then Set Wallpaper Photo. Pass the generated image to the wallpaper action and select your lock screen. Disable preview if offered.\n4. Run once manually and grant permissions. Lock the phone to check. Disable the automation to stop updates.")
-                            .font(.subheadline)
+                        Button("Set up automatic updates") { setupOpen = true }
+                            .buttonStyle(.bordered)
+                            .accessibilityIdentifier("shortcutSetup")
+                        Button("Open Shortcuts") { openShortcuts() }
+                            .buttonStyle(.bordered)
                         Text("Set it manually").font(.headline)
                         Button("Save wallpaper to Photos") {
                             let image = Wallpaper.render(savedDeck ?? selected, date: date)
@@ -99,11 +112,59 @@ struct ContentView: View {
                     } else { Text(error ?? "No decks available.") }
                 }.padding()
             }.navigationTitle("LockLex")
+            .sheet(isPresented: $setupOpen) {
+                ShortcutSetupView(
+                    onOpen: { openShortcuts() },
+                    onInstall: { if let url = WallpaperShortcut.installURL { openURL(url) } },
+                    onRun: { setupOpen = false; runWallpaperShortcut() }
+                )
+            }
             .alert("LockLex", isPresented: $showMessage) { Button("OK", role: .cancel) {} } message: { Text(message ?? "") }
-        }.task {
+        }.onOpenURL { handleShortcutCallback($0) }
+        .task {
             do { decks = try Deck.bundled(); if !decks.contains(where: { $0.id == deckID }), let first = decks.first { deckID = first.id }; draftDeckID = deckID }
             catch { self.error = error.localizedDescription }
         }.onChange(of: scenePhase) { phase in if phase == .active { date = Date() } }
+    }
+
+    private func openShortcuts() {
+        guard let url = URL(string: "shortcuts://") else { return }
+        openURL(url) { accepted in
+            if !accepted {
+                message = "Shortcuts is unavailable here. Open it on your iPhone."
+                showMessage = true
+            }
+        }
+    }
+
+    private func runWallpaperShortcut() {
+        guard !hasChanges else { return }
+        let token = UUID().uuidString
+        shortcutPendingToken = token
+        shortcutStatus = "Opening the LockLex shortcut…"
+        openURL(WallpaperShortcut.runURL(token: token)) { accepted in
+            if !accepted && shortcutPendingToken == token {
+                shortcutPendingToken = ""
+                shortcutStatus = "Shortcuts could not be opened. Check setup on a real iPhone."
+                setupOpen = true
+            }
+        }
+    }
+
+    private func handleShortcutCallback(_ url: URL) {
+        guard let outcome = WallpaperShortcut.outcome(from: url, pendingToken: shortcutPendingToken) else { return }
+        shortcutPendingToken = ""
+        switch outcome {
+        case .success:
+            shortcutHasCompleted = true
+            shortcutStatus = "Shortcut finished. Check your lock screen to confirm the wallpaper."
+        case .cancelled:
+            shortcutStatus = "Wallpaper shortcut cancelled."
+        case .failed(let reason):
+            shortcutHasCompleted = false
+            shortcutStatus = reason.map { "Shortcut failed: " + $0 } ?? "Shortcut failed. Check the setup."
+            setupOpen = true
+        }
     }
 
     @MainActor private func saveWallpaper(_ image: UIImage) async {
@@ -150,5 +211,46 @@ private struct MockLockScreen: View {
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
         }.preferredColorScheme(.dark)
+    }
+}
+
+private struct ShortcutSetupView: View {
+    @Environment(\.dismiss) private var dismiss
+    let onOpen: () -> Void
+    let onInstall: () -> Void
+    let onRun: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    Text("Set up once, then use Apply wallpaper now or let iOS run the shortcut each day.")
+                        .font(.subheadline)
+                    Text("1. Create or install LockLex").font(.headline)
+                    if WallpaperShortcut.installURL != nil {
+                        Button("Add LockLex shortcut", action: onInstall)
+                            .buttonStyle(.borderedProminent)
+                    } else {
+                        Text("In Shortcuts, tap +, name the shortcut exactly LockLex, add Get Daily Wallpaper from LockLex, then add Set Wallpaper Photo. Use the generated image as its input. Choose your Lock Screen, not your Home Screen. Turn off preview if available. Save the shortcut.")
+                            .font(.subheadline)
+                    }
+                    Button("Open Shortcuts", action: onOpen).buttonStyle(.bordered)
+                    Text("2. Test the shortcut").font(.headline)
+                    Text("Run it once and grant any permissions iOS requests. The app will receive a completion or error response. Check the actual lock screen.")
+                        .font(.subheadline)
+                    Button("Run LockLex shortcut", action: onRun)
+                        .buttonStyle(.borderedProminent)
+                        .accessibilityIdentifier("runWallpaperShortcut")
+                    Text("3. Schedule daily updates").font(.headline)
+                    Text("In Shortcuts → Automation → + → Time of Day, choose a time, Daily, and Run Immediately. Select the LockLex shortcut (or use Run Shortcut and choose LockLex). Save. To stop updates, disable the automation.")
+                        .font(.subheadline)
+                    Text("No new shortcut is needed when you change language. Appetize may not provide Shortcuts or wallpaper actions.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }.padding(20)
+            }
+            .navigationTitle("Wallpaper setup")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
     }
 }

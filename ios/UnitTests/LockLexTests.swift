@@ -128,4 +128,30 @@ final class LockLexTests: XCTestCase {
         XCTAssertTrue(deck.dailyCards(on: tomorrow).allSatisfy { $0.id.hasPrefix("tr-") })
         XCTAssertNotEqual(turkish.data, try GetDailyWallpaper.wallpaperFile(date: tomorrow).data)
     }
+
+    func testShortcutURLAndCallbacks() throws {
+        let token = "test-token"
+        let url = WallpaperShortcut.runURL(token: token)
+        XCTAssertEqual(url.scheme, "shortcuts")
+        XCTAssertEqual(url.host, "x-callback-url")
+        XCTAssertEqual(url.path, "/run-shortcut")
+        let items = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
+        XCTAssertEqual(items.first { $0.name == "name" }?.value, "LockLex")
+        func callback(_ name: String) throws -> URL {
+            let value = try XCTUnwrap(items.first { $0.name == name }?.value)
+            return try XCTUnwrap(URL(string: value))
+        }
+        XCTAssertEqual(WallpaperShortcut.outcome(from: try callback("x-success"), pendingToken: token), .success)
+        XCTAssertEqual(WallpaperShortcut.outcome(from: try callback("x-cancel"), pendingToken: token), .cancelled)
+        var failure = try XCTUnwrap(URLComponents(url: callback("x-error"), resolvingAgainstBaseURL: false))
+        failure.queryItems?.append(URLQueryItem(name: "errorMessage", value: "Missing shortcut & permission"))
+        XCTAssertEqual(WallpaperShortcut.outcome(from: try XCTUnwrap(failure.url), pendingToken: token), .failed("Missing shortcut & permission"))
+        XCTAssertNil(WallpaperShortcut.outcome(from: try callback("x-success"), pendingToken: "wrong"))
+        XCTAssertNil(WallpaperShortcut.outcome(from: try callback("x-success"), pendingToken: ""))
+        XCTAssertNil(WallpaperShortcut.sharedLink(nil))
+        XCTAssertNil(WallpaperShortcut.sharedLink("https://example.com/shortcuts/test"))
+        XCTAssertNotNil(WallpaperShortcut.sharedLink("https://www.icloud.com/shortcuts/test"))
+        let types = try XCTUnwrap(Bundle.main.object(forInfoDictionaryKey: "CFBundleURLTypes") as? [[String: Any]])
+        XCTAssertTrue(types.contains { ($0["CFBundleURLSchemes"] as? [String])?.contains("locklex") == true })
+    }
 }
