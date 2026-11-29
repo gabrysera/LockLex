@@ -120,6 +120,21 @@ public class LockLexInstrumentedTest {
         WallpaperManager manager = WallpaperManager.getInstance(context);
         assertTrue("CI emulator must support wallpaper", manager.isWallpaperSupported());
         assertTrue("CI emulator must allow wallpaper changes", manager.isSetWallpaperAllowed());
+        // A fresh API 30 emulator can report ID 0 for its implicit default
+        // wallpaper until the wallpaper service initializes persisted state.
+        // Establish a known shared home/lock wallpaper in the TEST ONLY, so
+        // we can detect an actual home wallpaper replacement on every API.
+        Bitmap baseline = Bitmap.createBitmap(1080, 1920, Bitmap.Config.ARGB_8888);
+        try {
+            baseline.eraseColor(Color.rgb(180, 60, 30));
+            int baselineId = manager.setBitmap(baseline, null, false,
+                WallpaperManager.FLAG_SYSTEM | WallpaperManager.FLAG_LOCK);
+            assertTrue("Baseline wallpaper must be installed", baselineId > 0);
+            assertEquals("Baseline home wallpaper ID", baselineId,
+                manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM));
+        } finally {
+            baseline.recycle();
+        }
         int homeBefore = manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM);
         int lockBefore = manager.getWallpaperId(WallpaperManager.FLAG_LOCK);
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
@@ -144,6 +159,14 @@ public class LockLexInstrumentedTest {
             assertFalse(context.getSharedPreferences("locklex", 0).getBoolean("enabled", false));
             awaitWork(false);
             assertEquals(lockAfter, manager.getWallpaperId(WallpaperManager.FLAG_LOCK));
+            assertEquals("Stopping rotation must not change the home wallpaper",
+                homeBefore, manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM));
+            // A subsequent wallpaper update must also preserve the home screen.
+            Wallpaper.apply(context, Deck.selected(context));
+            assertEquals("Repeated updates must preserve the home wallpaper",
+                homeBefore, manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM));
+            assertNotEquals("Repeated update must set a new lock wallpaper ID",
+                lockAfter, manager.getWallpaperId(WallpaperManager.FLAG_LOCK));
         }
     }
 
