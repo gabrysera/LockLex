@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="LockLexTheme" parent="LockLexBaseTheme">
+        <item name="android:navigationBarColor">#F4F6F2</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>
