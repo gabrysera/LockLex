@@ -2,7 +2,9 @@
 
 The [iOS workflow](https://github.com/gabrysera/LockLex/actions/workflows/ios.yml) runs simulator tests and compiles an unsigned physical iPhone IPA. Select the main_photos branch and download LockLex-iOS-unsigned. See [sideloading](IOS_SIDELOADING.md).
 
-Automated tests cover randomized pairs, complete deck coverage, odd and small decks, cached metadata encoding, image dimensions and visible card pixels, and the minimal UI with a debug-only album publisher. The simulator UI test does not exercise Photos permission prompts or real album creation. Inspect rendered samples in locklex-ios-simulator.
+The simulator workflow installs LockLex and grants Photos access before running the integration test. The test uses PhotoKit to save a one-card deck, switch to a three-card deck in the same album, and switch back. It reads the album after each save and compares photo identifiers to check replacement and reuse. Run this on a disposable simulator. For local runs, install the app on the simulator first and grant access with `xcrun simctl privacy <simulator-UDID> grant photos org.locklex.app.photos`.
+
+Other tests cover pairing, wallpaper layout and the setup screens. The UI test uses a simulated publisher. Inspect rendered samples in the simulator artifacts.
 
 ## Physical-device release gate
 

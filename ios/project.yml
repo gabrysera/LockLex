@@ -7,6 +7,13 @@ targets:
   LockLex:
     type: application
     platform: iOS
+    preBuildScripts:
+      - name: Validate deck text
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(SRCROOT)/../decks
+          - $(SRCROOT)/../tests/validate_deck_text.py
+        script: python3 "$SRCROOT/../tests/validate_deck_text.py"
     sources:
       - LockLex
       - path: ../decks

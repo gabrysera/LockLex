@@ -18,17 +18,16 @@ final class LockLexTests: XCTestCase {
     }
 
     func testOddAndSmallDecks() throws {
-        let original = try XCTUnwrap(Deck.bundled().first)
+        let cards = (1...5).map { Card(id: "\($0)", front: "Word \($0)", back: "Meaning \($0)", reading: nil) }
+        var signatures = Set<String>()
         for count in [0, 1, 2, 3, 5] {
-            let deck = Deck(schemaVersion: original.schemaVersion, id: original.id,
-                language: original.language, languageCode: original.languageCode,
-                translationLanguageCode: original.translationLanguageCode, level: original.level,
-                title: original.title, cards: Array(original.cards.prefix(count)))
+            let deck = Deck(schemaVersion: 1, id: "small", language: "Test", languageCode: "en",
+                translationLanguageCode: "en", level: 1, title: "Small", cards: Array(cards.prefix(count)))
             let pairs = deck.wallpaperPairs()
             XCTAssertEqual(pairs.count, (count + 1) / 2)
             XCTAssertEqual(Set(pairs.flatMap { $0 }.map(\.id)), Set(deck.cards.map(\.id)))
             XCTAssertTrue(pairs.allSatisfy { Set($0.map(\.id)).count == min(count, 2) })
-            if count != original.cards.count { XCTAssertNotEqual(deck.contentSignature, original.contentSignature) }
+            XCTAssertTrue(signatures.insert(deck.contentSignature).inserted)
         }
     }
 
@@ -42,7 +41,7 @@ final class LockLexTests: XCTestCase {
         XCTAssertNotNil(Bundle.main.object(forInfoDictionaryKey: "NSPhotoLibraryUsageDescription"))
     }
 
-    @MainActor func testAllDecksRenderTwoLegibleCards() throws {
+    @MainActor func testBundledDeckWallpaperLayout() throws {
         let sizes: [(String, CGSize)] = [
             ("SE", CGSize(width: 375, height: 667)),
             ("13", CGSize(width: 390, height: 844)),
@@ -87,7 +86,7 @@ final class LockLexTests: XCTestCase {
                     }
                     XCTAssertEqual(region(0, 0.24), 0)
                     XCTAssertGreaterThan(region(0.30, 0.575), 4)
-                    XCTAssertGreaterThan(region(0.575, 0.85), 4)
+                    if pair.count == 2 { XCTAssertGreaterThan(region(0.575, 0.85), 4) }
                     XCTAssertEqual(region(0.87, 1), 0)
                     let attachment = XCTAttachment(data: png, uniformTypeIdentifier: "public.png")
                     attachment.name = "\(deck.id)-\(name)-pair-\(index)"

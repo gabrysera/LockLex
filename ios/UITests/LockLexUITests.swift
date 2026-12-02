@@ -40,5 +40,8 @@ final class LockLexUITests: XCTestCase {
         let changed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "Turkish"), object: active)
         XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 10), .completed)
         XCTAssertFalse(app.staticTexts["Your album is ready"].exists)
+        app.buttons["Photo Shuffle setup and help"].tap()
+        let recovery = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "previous deck"))
+        XCTAssertTrue(recovery.firstMatch.waitForExistence(timeout: 5))
     }
 }

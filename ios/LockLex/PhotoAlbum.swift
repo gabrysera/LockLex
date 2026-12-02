@@ -141,8 +141,7 @@ enum AlbumError: LocalizedError {
 }
 
 #if DEBUG
-// Simulator UI tests exercise the real screen flow without granting access to a
-// photo library. Physical-device tests separately verify actual PhotoKit writes.
+// UI tests use a predictable album ID. Integration tests exercise PhotoAlbum itself.
 @MainActor struct TestPhotoAlbum: AlbumPublishing {
     func publish(_ deck: Deck) async throws -> String { "test-album" }
 }

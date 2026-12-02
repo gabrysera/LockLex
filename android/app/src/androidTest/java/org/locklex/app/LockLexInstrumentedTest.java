@@ -78,7 +78,7 @@ public class LockLexInstrumentedTest {
             assertEquals(ids(deck.cards), cycle);
         }
         context.getSharedPreferences("locklex", 0).edit().putString("deckID", "unknown").commit();
-        assertEquals("ka-1", Deck.selected(context).id);
+        assertEquals(Deck.all(context).get(0).id, Deck.selected(context).id);
     }
 
     @Test public void turkishDeckSelectionAndRotation() throws Exception {
@@ -145,10 +145,10 @@ public class LockLexInstrumentedTest {
             List<Deck.Card> previous = java.util.Collections.emptyList();
             for (int i = 0; i < 100; i++) {
                 List<Deck.Card> pair = deck.randomPair(previous);
-                assertEquals(2, pair.size());
-                assertEquals(2, ids(pair).size());
+                assertEquals(Math.min(2, deck.cards.size()), pair.size());
+                assertEquals(pair.size(), ids(pair).size());
                 assertTrue(deck.cards.containsAll(pair));
-                assertNotEquals(ids(previous), ids(pair));
+                if (deck.cards.size() > 2) assertNotEquals(ids(previous), ids(pair));
                 deck.remember(context, pair);
                 assertEquals(pair, deck.preview(context, DATE));
                 previous = pair;
@@ -238,11 +238,14 @@ public class LockLexInstrumentedTest {
             awaitUi(scenario, root -> hasText(root, "Active: Georgian — Level 1\nUnsaved selection — save before applying."), "Unsaved Turkish selection");
             assertEquals("ka-1", Deck.selected(context).id);
             scenario.onActivity(activity -> {
-                View spinner = find(activity.getWindow().getDecorView(), v -> v instanceof Spinner && "Level 1".equals(((Spinner)v).getSelectedItem()));
+                View spinner = find(activity.getWindow().getDecorView(), v -> v instanceof Spinner &&
+                    String.valueOf(((Spinner)v).getSelectedItem()).startsWith("Level "));
                 assertNotNull(spinner);
                 Spinner selector = (Spinner) spinner;
-                assertEquals(2, selector.getCount());
-                selector.setSelection(1);
+                for (int i = 0; i < selector.getCount(); i++) {
+                    if ("Level 2".equals(selector.getItemAtPosition(i))) { selector.setSelection(i); return; }
+                }
+                fail("Missing Turkish level 2");
             });
             InstrumentationRegistry.getInstrumentation().waitForIdleSync();
             click(scenario, "Save selection");

@@ -1,6 +1,6 @@
 # LockLex
 
-Learn a language every time you look at your locked phone — no unlocking required. LockLex turns a deck of vocabulary, short sentences and numbers into a full-screen lock-screen wallpaper, showing two vocabulary cards at a time. No widgets, accounts, ads, backend, or Anki installation required.
+Learn a language every time you look at your locked phone — no unlocking required. LockLex turns a deck of vocabulary, short sentences and numbers into a full-screen lock-screen wallpaper, showing up to two vocabulary cards at a time. No widgets, accounts, ads, backend, or Anki installation required.
 
 **Status:** early source prototype (0.1.0). This branch is the iOS Photo Shuffle experiment; physical-device album refresh behavior remains unverified.
 
@@ -17,7 +17,7 @@ Contributions are welcome, whether or not you are a developer:
 - Test on real devices, report bugs and suggest improvements.
 - Share LockLex with other language learners.
 
-To get started, [open an issue](https://github.com/gabrysera/LockLex/issues) or fork the repository and submit a pull request. For larger changes, please discuss your idea in an issue first. Deck contributions should use original or openly licensed content and pass `python3 tests/test_decks.py`.
+To get started, [open an issue](https://github.com/gabrysera/LockLex/issues) or fork the repository and submit a pull request. For larger changes, please discuss your idea in an issue first. Deck contributions should use original or openly licensed content and pass `python3 tests/test_decks.py`. A deck can contain a single card. Keep the original text and the combined pronunciation/translation line within 48 units each. Wide and fullwidth characters count twice. Both app builds run the same [text check](tests/validate_deck_text.py) using Python 3.
 
 ## Support LockLex — help bring it to the App Store
 
@@ -34,9 +34,9 @@ Contributing code, language decks, testing or simply sharing the project is just
 ## MVP
 
 1. Open LockLex and select a language and level (Georgian Level 1 or Turkish Levels 1–2).
-2. Choose a language and level, preview two cards and save your selection.
+2. Choose a language and level, preview up to two cards and save your selection.
 3. Enable automatic lock-screen updates. Android applies the wallpaper directly; iOS creates a dedicated LockLex album and requires one-time Photo Shuffle selection in Settings.
-4. Android samples two random distinct cards per update. On iOS, randomly paired cards cover the entire deck (15 wallpapers for 30 cards), and iOS controls the shuffle order.
+4. Android samples up to two distinct cards per update. On iOS, randomly paired cards cover the entire deck (15 wallpapers for 30 cards), and iOS controls the shuffle order.
 
 Each deck contains 30 cards. Level 1 covers greetings, basic numbers and everyday expressions. Turkish Level 2 focuses on practical sentences with quantities, prices, times, ages and travel, with numbers written in words in both Turkish and English. Turkish uses its original Latin-based alphabet without a separate phonetic transcription. The preview shows a sample pair. Pronunciations are approximate and the deck should be reviewed by a Georgian speaker before release.
 
@@ -55,7 +55,7 @@ Each deck contains 30 cards. Level 1 covers greetings, basic numbers and everyda
 - **Try on your iPhone without a paid developer account:** download the unsigned IPA from the [iOS Actions workflow](https://github.com/gabrysera/LockLex/actions/workflows/ios.yml) and sign/install using a sideloading tool. See [installation instructions](docs/IOS_SIDELOADING.md). Real-device installation is not yet verified.
 - macOS, Xcode 15+ (or a hosted macOS build environment), XcodeGen, iOS 17.1+.
 - `cd ios && xcodegen generate` then open `LockLex.xcodeproj`. Select your signing team and change the placeholder bundle identifier if required. Run on a physical iPhone.
-- Tap **Save selection** and grant full Photos access. LockLex generates a set of two-card wallpapers and creates a dedicated **LockLex** album. The app keeps the album identifier and reuses cached images when switching decks.
+- Tap **Save selection** and grant full Photos access. LockLex generates wallpapers from the selected deck and creates a dedicated **LockLex** album. The app keeps the album identifier and reuses cached images when switching decks.
 - Once, open Settings → Wallpaper → Add New Wallpaper → Photo Shuffle → Album → LockLex → On Lock → Use Album. Apple controls the actual wallpaper and shuffle frequency. Future saves replace album membership; whether the existing Photo Shuffle selection automatically sees changed membership must be tested on a real iPhone.
 - Generated images remain in the Photos library even after they are removed from the album. LockLex does not delete photos from the library. See [Photo Shuffle setup](docs/IOS_PHOTOS.md).
 - The vocabulary is intended to be readable on the illuminated lock screen before authentication. The system passcode keypad may blur or cover the wallpaper; LockLex cannot modify the authentication interface. The wallpaper has generous clock and bottom margins, but notifications, cropping, different clock styles and device sizes can obscure cards. Tune on physical phones.
@@ -74,7 +74,7 @@ docs/           Requirements and future Anki integration
 tests/          Deck data validation
 ```
 
-Native apps are used intentionally: wallpaper and scheduling are platform-specific. Both platforms consume the same deck format. iOS generates a randomized album; Android samples two cards per refresh. No runtime network calls or user data collection. The code is original; no reference project was cloned.
+Native apps are used intentionally: wallpaper and scheduling are platform-specific. Both platforms consume the same deck format. iOS generates a randomized album; Android samples up to two cards per refresh. No runtime network calls or user data collection. The code is original; no reference project was cloned.
 
 ## Tests
 

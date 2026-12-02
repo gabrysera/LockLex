@@ -8,6 +8,12 @@ import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
 
 plugins { id 'com.android.application' }
+def validateDeckText = tasks.register('validateDeckText', Exec) {
+    workingDir rootProject.file('..')
+    commandLine(System.getProperty('os.name').startsWith('Windows') ? 'python' : 'python3',
+        'tests/validate_deck_text.py')
+}
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn(validateDeckText) }
 android {
     namespace 'org.locklex.app'
     compileSdk 35

@@ -43,7 +43,7 @@ public final class MainActivity extends Activity {
         TextView title = label("Words to live with.");
         title.setTextSize(29); title.setTypeface(Typeface.create("serif", Typeface.NORMAL));
         add(body, title, 5);
-        TextView subtitle = label("Two words at a glance.");
+        TextView subtitle = label("Vocabulary at a glance.");
         subtitle.setTextSize(14); add(body, subtitle, 4);
 
         LinearLayout selection = new LinearLayout(this);

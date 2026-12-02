@@ -27,7 +27,7 @@ final class Wallpaper {
         float row = h * .55f / Math.max(cards.size(), 1);
         draw(canvas, paint, deck.language.toUpperCase(java.util.Locale.ROOT) + "  /  LEVEL " + deck.level,
             left, top - 60, usable * .68f, 30, secondary, medium, false);
-        draw(canvas, paint, cards.size() + " CARDS", left + usable * .70f, top - 60,
+        draw(canvas, paint, cards.size() == 1 ? "1 CARD" : cards.size() + " CARDS", left + usable * .70f, top - 60,
             usable * .30f, 27, secondary, medium, true);
         rule(canvas, paint, left, top - 14, usable, separator);
         for (int i = 0; i < cards.size(); i++) {

@@ -34,7 +34,8 @@ struct Deck: Codable, Identifiable {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         let encoded = (try? encoder.encode(cards))?.base64EncodedString() ?? ""
-        return "album-layout-v1:" + id + ":" + language + ":" + String(level) + ":" + encoded
+        let layout = cards.count == 1 ? "single-card-layout-v2" : "album-layout-v1"
+        return "\(layout):\(id):\(language):\(level):\(encoded)"
     }
 
     static func bundled() throws -> [Deck] {

@@ -57,9 +57,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/locklex-artifacts"
-          xcodebuild test -project ios/LockLex.xcodeproj -scheme LockLex -configuration Debug \
-            -destination "platform=iOS Simulator,id=$SIM" \
-            -derivedDataPath "$RUNNER_TEMP/locklex-derived" \
+          derived="$RUNNER_TEMP/locklex-derived"
+          build_args=(-project ios/LockLex.xcodeproj -scheme LockLex -configuration Debug
+            -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath "$derived")
+          xcodebuild build-for-testing "${build_args[@]}" CODE_SIGNING_ALLOWED=NO
+          xcrun simctl install "$SIM" "$derived/Build/Products/Debug-iphonesimulator/LockLex.app"
+          xcrun simctl privacy "$SIM" grant photos org.locklex.app.photos
+          xcodebuild test-without-building "${build_args[@]}" \
             -resultBundlePath "$RUNNER_TEMP/locklex-artifacts/LockLex.xcresult" \
             -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/locklex-artifacts/simulator-build.log"
       - name: Export wallpapers and test screenshots

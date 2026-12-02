@@ -1,16 +1,41 @@
 import json
 import pathlib
+import tempfile
 import unittest
+from validate_deck_text import validate_deck_text
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 class DeckTests(unittest.TestCase):
+    def test_single_card_text_limits(self):
+        cases = (
+            ({"front": "e\u0301" * 48, "back": "界" * 24}, None),
+            ({"front": "a" * 49, "back": "x"}, "front uses 49"),
+            ({"front": "x", "back": "界" * 25}, "back uses 50"),
+            ({"front": "x", "reading": "r" * 20, "back": "b" * 23}, None),
+            ({"front": "x", "reading": "r" * 20, "back": "b" * 24}, "reading + back uses 49"),
+            ({"front": "a\nb", "back": "x"}, "front must be one line"),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "single.json"
+            for fields, error in cases:
+                with self.subTest(fields=fields):
+                    path.write_text(json.dumps({"cards": [{"id": "solo", **fields}]}), encoding="utf-8")
+                    if error is None:
+                        validate_deck_text(path)
+                    else:
+                        with self.assertRaises(ValueError) as caught:
+                            validate_deck_text(path)
+                        self.assertIn(f"cards[0] (solo) {error}", str(caught.exception))
+
     def test_all_decks(self):
         files = sorted((ROOT / 'decks').glob('*.json'))
         self.assertTrue(files)
         ids = set()
         pairs = set()
         for path in files:
+            with self.subTest(path=path.name):
+                validate_deck_text(path)
             deck = json.loads(path.read_text(encoding='utf-8'))
             self.assertEqual(deck['schemaVersion'], 1)
             self.assertNotIn(deck['id'], ids)

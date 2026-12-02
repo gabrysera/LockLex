@@ -44,7 +44,7 @@ import UIKit
             draw(deck.language.uppercased() + "  /  LEVEL \(deck.level)",
                  x: left, y: top - 60, maxWidth: usable * 0.68,
                  fontSize: 30, weight: .semibold, color: secondary)
-            draw("\(cards.count) CARDS", x: left + usable * 0.70, y: top - 60,
+            draw(cards.count == 1 ? "1 CARD" : "\(cards.count) CARDS", x: left + usable * 0.70, y: top - 60,
                  maxWidth: usable * 0.30, fontSize: 27, weight: .medium, color: secondary, rightAligned: true)
             rule(top - 14)
 

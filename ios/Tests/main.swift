@@ -1,11 +1,13 @@
 import Foundation
-for filename in ["georgian-1.json", "turkish-1.json", "turkish-2.json"] {
-    let deck = try JSONDecoder().decode(Deck.self, from: Data(contentsOf: URL(fileURLWithPath: "decks/" + filename)))
+let files = try FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: "decks"), includingPropertiesForKeys: nil)
+for file in files where file.pathExtension == "json" {
+    let deck = try JSONDecoder().decode(Deck.self, from: Data(contentsOf: file))
+    let expectedCards = min(2, deck.cards.count)
     for _ in 0..<50 {
         let pairs = deck.wallpaperPairs()
-        precondition(pairs.count == 15)
-        precondition(pairs.allSatisfy { $0.count == 2 && Set($0.map(\.id)).count == 2 })
+        precondition(pairs.count == (deck.cards.count + 1) / 2)
+        precondition(pairs.allSatisfy { $0.count == expectedCards && Set($0.map(\.id)).count == expectedCards })
         precondition(Set(pairs.flatMap { $0 }.map(\.id)) == Set(deck.cards.map(\.id)))
     }
-    print("PASS: \(filename) randomized album covers entire deck")
+    print("PASS: \(file.lastPathComponent) randomized album covers entire deck")
 }

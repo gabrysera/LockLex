@@ -40,7 +40,6 @@ struct ContentView: View {
                         VStack(alignment: .leading, spacing: 5) {
                             Text("A LITTLE EVERY DAY").font(.caption.weight(.semibold)).tracking(2).foregroundStyle(accent)
                             Text("Words to live with.").font(.system(.title, design: .serif).weight(.semibold))
-                            Text("Two words at a glance, every time you lock your phone.").font(.subheadline).foregroundStyle(.secondary)
                         }
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Language").font(.subheadline.weight(.semibold))
@@ -54,9 +53,13 @@ struct ContentView: View {
                                 ForEach(decks.filter { $0.language == selected.language }) { Text("Level \($0.level)").tag($0.id) }
                             }.pickerStyle(.menu).accessibilityIdentifier("levelPicker")
                             if let savedDeck, !setupAlbumID.isEmpty {
-                                Label("Active: \(savedDeck.title)", systemImage: "checkmark.circle.fill")
+                                Label("In your album: \(savedDeck.title)", systemImage: "checkmark.circle.fill")
                                     .font(.subheadline.weight(.semibold)).foregroundStyle(accent)
                                     .accessibilityIdentifier("activeDeck")
+                                Button("Photo Shuffle setup and help") {
+                                    currentAlbumID = setupAlbumID
+                                    setupOpen = true
+                                }
                             }
                             Button {
                                 Task { await save(selected) }
@@ -145,7 +148,7 @@ private struct AlbumSetupView: View {
             VStack(alignment: .leading, spacing: 20) {
                 Image(systemName: "photo.on.rectangle.angled").font(.system(size: 48)).foregroundStyle(.tint)
                 Text("Your album is ready").font(.largeTitle.bold())
-                Text("One last step in iPhone Settings, then iOS can shuffle your vocabulary without opening LockLex.")
+                Text("If your lock screen still shows a previous deck, select the LockLex album again in Wallpaper settings.")
                     .foregroundStyle(.secondary)
                 Text("1. Open Settings → Wallpaper → Add New Wallpaper.\n\n2. Choose Photo Shuffle, then Album → LockLex.\n\n3. Set Shuffle Frequency to On Lock and tap Use Album.\n\n4. Tap Add, then Customize Home Screen if you want to keep a different home wallpaper.")
                     .font(.body)
