@@ -4,7 +4,7 @@ The app provides an App Intent named **Get Daily Wallpaper**. It renders the las
 
 ## User experience
 
-The main screen guides language, level and enablement. The first setup screen installs or creates the shortcut and tests it. A successful callback opens the scheduling step; the user must confirm the real lock screen and enablement. The app cannot inspect Apple's automation schedule. After confirmation, the main button applies the saved deck immediately. The settings and help disclosure offers manual photo export, troubleshooting and reset. Resetting status does not delete Apple's automation.
+The main screen contains the language and difficulty pickers, Save selection, a wallpaper preview and a single wallpaper action. First-time setup imports the shared shortcut, applies the wallpaper and guides the user through the daily automation. A successful callback opens the scheduling step. Tap Done — daily updates enabled only after actually creating the automation. The app cannot inspect Apple's automation schedule. Afterwards no extra setup is needed when changing languages; the saved deck is used on the next daily run. Apply wallpaper now is optional. There is no wallpaper settings menu, manual photo export, reset button or persistent status message. To change or stop scheduling, use Apple's Shortcuts app.
 
 ## Create the shortcut on a physical iPhone
 

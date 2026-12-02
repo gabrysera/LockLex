@@ -148,6 +148,7 @@ final class LockLexTests: XCTestCase {
         XCTAssertEqual(WallpaperShortcut.outcome(from: try XCTUnwrap(failure.url), pendingToken: token), .failed("Missing shortcut & permission"))
         XCTAssertNil(WallpaperShortcut.outcome(from: try callback("x-success"), pendingToken: "wrong"))
         XCTAssertNil(WallpaperShortcut.outcome(from: try callback("x-success"), pendingToken: ""))
+        XCTAssertNil(Bundle.main.object(forInfoDictionaryKey: "NSPhotoLibraryAddUsageDescription"))
         XCTAssertEqual(WallpaperShortcut.installURL?.absoluteString, "https://www.icloud.com/shortcuts/2c83105c3d344888b89c5f7a76a9613d")
         XCTAssertNil(WallpaperShortcut.sharedLink(nil))
         XCTAssertNil(WallpaperShortcut.sharedLink("https://example.com/shortcuts/test"))

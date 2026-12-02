@@ -44,6 +44,9 @@ final class LockLexUITests: XCTestCase {
         apply.tap()
         XCTAssertTrue(app.buttons["runWallpaperShortcut"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["Add LockLex shortcut"].exists)
+        XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "wallpaperHelp").firstMatch.exists)
+        XCTAssertFalse(app.buttons["Reset setup status"].exists)
+        XCTAssertFalse(app.buttons["Save wallpaper to Photos"].exists)
         let setup = XCTAttachment(screenshot: app.screenshot())
         setup.name = "LockLex-guided-setup"
         setup.lifetime = .keepAlways
