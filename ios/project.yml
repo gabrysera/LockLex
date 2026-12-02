@@ -16,6 +16,7 @@ targets:
       path: LockLex/Info.plist
       properties:
         CFBundleDisplayName: LockLex
+        LockLexShortcutInstallURL: "https://www.icloud.com/shortcuts/2c83105c3d344888b89c5f7a76a9613d"
         UILaunchScreen: {}
         NSPhotoLibraryAddUsageDescription: "Save your generated wallpaper to Photos when requested."
         CFBundleURLTypes:

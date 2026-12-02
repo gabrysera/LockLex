@@ -17,7 +17,7 @@ The main screen guides language, level and enablement. The first setup screen in
 
 ## Publish a reusable install link
 
-From the verified LockLex shortcut's Share menu choose Copy iCloud Link. In ios/project.yml under the app target's info.properties add LockLexShortcutInstallURL with the actual https://www.icloud.com/shortcuts/... value. Rebuild and verify the Add LockLex shortcut button on a second device. Do not use Git Wallpaper's import link; it points to another app's intent. Until a genuine link is supplied, manual creation is supported.
+The shared [LockLex shortcut](https://www.icloud.com/shortcuts/2c83105c3d344888b89c5f7a76a9613d) is configured as LockLexShortcutInstallURL in ios/project.yml. Users can tap Add LockLex shortcut during onboarding and approve Apple's import prompt. The maintainer supplied the link from their iPhone; importing and running it on a second device remains to be verified, including when the app is sideloaded under a different signing identity. If import fails, follow the manual creation steps above. Do not use Git Wallpaper's import link; it points to another app's intent.
 
 The reference Git Wallpaper project also offers an automation import link on iOS 27+, according to its README. LockLex supports iOS 17+ and does not yet publish a shared automation link. Use the manual scheduling instructions on all supported versions until a separately verified automation is available. Once verified, add its distinct iCloud URL as LockLexAutomationInstallURL under the app target's info.properties in ios/project.yml. The app only offers this import on iOS 27 or newer; test the actual version and share link on a second device.
 
