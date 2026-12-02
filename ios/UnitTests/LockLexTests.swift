@@ -41,6 +41,16 @@ final class LockLexTests: XCTestCase {
         XCTAssertNotNil(Bundle.main.object(forInfoDictionaryKey: "NSPhotoLibraryUsageDescription"))
     }
 
+    @MainActor func testDefaultRendererUsesNativePixelSize() throws {
+        let deck = try XCTUnwrap(Deck.bundled().first)
+        let pair = try XCTUnwrap(deck.wallpaperPairs().first)
+        let image = Wallpaper.render(deck, cards: pair)
+        let cg = try XCTUnwrap(image.cgImage)
+        let native = UIScreen.main.nativeBounds.size
+        XCTAssertEqual(cg.width, Int(min(native.width, native.height).rounded()))
+        XCTAssertEqual(cg.height, Int(max(native.width, native.height).rounded()))
+    }
+
     @MainActor func testBundledDeckWallpaperLayout() throws {
         let sizes: [(String, CGSize)] = [
             ("SE", CGSize(width: 750, height: 1334)),
@@ -62,7 +72,8 @@ final class LockLexTests: XCTestCase {
                     XCTAssertNotNil(UIImage(data: png))
                     if let previous { XCTAssertNotEqual(previous, png) }
                     previous = png
-                    let w = 108, h = Int((CGFloat(w) * size.height / size.width).rounded())
+                    let w = 108
+                    let h = Int((CGFloat(w) * size.height / size.width).rounded())
                     var pixels = [UInt8](repeating: 0, count: w * h * 4)
                     XCTAssertTrue(pixels.withUnsafeMutableBytes { buffer -> Bool in
                         guard let context = CGContext(data: buffer.baseAddress, width: w, height: h,

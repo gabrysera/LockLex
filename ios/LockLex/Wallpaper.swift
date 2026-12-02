@@ -1,12 +1,17 @@
 import UIKit
 
 @MainActor enum Wallpaper {
-    static var nativePixelSize: CGSize { UIScreen.main.nativeBounds.size }
+    static var nativePixelSize: CGSize {
+        let size = UIScreen.main.nativeBounds.size
+        return CGSize(width: min(size.width, size.height), height: max(size.width, size.height))
+    }
     static let layoutVersion = "native-pixels-v1"
 
     // Keep the clock area and bottom lock-screen controls clear.
     // Input dimensions are physical pixels, not UIKit points.
-    static func render(_ deck: Deck, cards: [Card], pixelSize: CGSize = Wallpaper.nativePixelSize) -> UIImage {
+    static func render(_ deck: Deck, cards: [Card], pixelSize requestedSize: CGSize? = nil) -> UIImage {
+        // Resolve UIKit screen geometry inside the main-actor-isolated body.
+        let pixelSize = requestedSize ?? nativePixelSize
         let width = max(1, min(pixelSize.width, pixelSize.height).rounded())
         let height = max(1, max(pixelSize.width, pixelSize.height).rounded())
         let size = CGSize(width: width, height: height)
