@@ -18,12 +18,12 @@ final class LockLexTests: XCTestCase {
             deck.dailyCards(on: first.addingTimeInterval(Double($0) * 86400), timeZone: utc)
         }
         for (i, batch) in batches.enumerated() {
-            XCTAssertEqual(batch.count, 10)
-            XCTAssertEqual(Set(batch.map(\.id)).count, 10)
+            XCTAssertEqual(batch.count, 2)
+            XCTAssertEqual(Set(batch.map(\.id)).count, 2)
             if i > 0 { XCTAssertTrue(Set(batch.map(\.id)).isDisjoint(with: Set(batches[i-1].map(\.id)))) }
-            if i >= 3 { XCTAssertEqual(batch, batches[i-3]) }
+            if i >= 15 { XCTAssertEqual(batch, batches[i-15]) }
         }
-        XCTAssertEqual(Set(batches.prefix(3).flatMap { $0 }.map(\.id)), Set(deck.cards.map(\.id)))
+        XCTAssertEqual(Set(batches.prefix(15).flatMap { $0 }.map(\.id)), Set(deck.cards.map(\.id)))
     }
 
     func testDSTDoesNotSkipABatch() throws {
@@ -35,7 +35,7 @@ final class LockLexTests: XCTestCase {
         let b = try XCTUnwrap(calendar.date(byAdding: .day, value: 1, to: a))
         let c = try XCTUnwrap(calendar.date(byAdding: .day, value: 1, to: b))
         XCTAssertEqual(b.timeIntervalSince(a), 23 * 3600)
-        XCTAssertEqual(Set([a,b,c].flatMap { deck.dailyCards(on: $0, timeZone: zone) }.map(\.id)).count, 30)
+        XCTAssertEqual(Set([a,b,c].flatMap { deck.dailyCards(on: $0, timeZone: zone) }.map(\.id)).count, 6)
     }
 
     func testSelectedDeckFallsBackSafely() throws {
@@ -108,25 +108,33 @@ final class LockLexTests: XCTestCase {
     }
 
     @MainActor func testIntentUsesLatestSavedDeck() throws {
-        let prefs = UserDefaults.standard
-        let original = prefs.object(forKey: "deckID")
-        defer {
-            if let original { prefs.set(original, forKey: "deckID") }
-            else { prefs.removeObject(forKey: "deckID") }
-        }
+        let suite = "LockLex.test." + UUID().uuidString
+        let prefs = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { prefs.removePersistentDomain(forName: suite) }
         let date = Date(timeIntervalSince1970: 1767225600)
         prefs.set("ka-1", forKey: "deckID")
-        let georgian = try GetDailyWallpaper.wallpaperFile(date: date)
+        let georgian = try GetDailyWallpaper.wallpaperFile(date: date, defaults: prefs)
+        let ka = try Deck.selected(defaults: prefs)
+        XCTAssertEqual(ka.lastPair(defaults: prefs).count, 2)
         prefs.set("tr-2", forKey: "deckID")
-        let turkish = try GetDailyWallpaper.wallpaperFile(date: date)
-        let deck = try Deck.selected()
+        let deck = try Deck.selected(defaults: prefs)
         XCTAssertEqual(deck.id, "tr-2")
-        XCTAssertTrue(deck.dailyCards(on: date).allSatisfy { $0.id.hasPrefix("tr-") })
-        XCTAssertNotEqual(georgian.data, turkish.data)
-        XCTAssertEqual(turkish.data, Wallpaper.render(deck, date: date).pngData())
-        let tomorrow = date.addingTimeInterval(86400)
-        XCTAssertTrue(deck.dailyCards(on: tomorrow).allSatisfy { $0.id.hasPrefix("tr-") })
-        XCTAssertNotEqual(turkish.data, try GetDailyWallpaper.wallpaperFile(date: tomorrow).data)
+        var previous: [Card] = []
+        var previousPNG = georgian.data
+        for _ in 0..<10 {
+            let result = try GetDailyWallpaper.wallpaperFile(date: date, defaults: prefs)
+            let pair = deck.lastPair(defaults: prefs)
+            XCTAssertEqual(pair.count, 2)
+            XCTAssertEqual(Set(pair.map(\.id)).count, 2)
+            XCTAssertTrue(pair.allSatisfy { deck.cards.contains($0) })
+            XCTAssertNotEqual(Set(pair.map(\.id)), Set(previous.map(\.id)))
+            XCTAssertNotEqual(result.data, previousPNG)
+            XCTAssertEqual(result.data, Wallpaper.render(deck, date: date, cards: pair).pngData())
+            XCTAssertEqual(deck.previewCards(on: date, defaults: prefs), pair)
+            previous = pair
+            previousPNG = result.data
+        }
+        XCTAssertEqual(ka.lastPair(defaults: prefs).count, 2)
     }
 
     func testShortcutURLAndCallbacks() throws {
@@ -196,9 +204,9 @@ final class LockLexTests: XCTestCase {
                     topIsFirst ? brightCount(from, to) : brightCount(h - to, h - from)
                 }
                 XCTAssertEqual(rowBright(0, Int(Double(h) * 0.24)), 0, deck.id)
-                for row in 0..<10 {
-                    let from = Int(Double(h) * (0.30 + Double(row) * 0.055))
-                    let to = Int(Double(h) * (0.30 + Double(row + 1) * 0.055))
+                for row in 0..<2 {
+                    let from = Int(Double(h) * (0.30 + Double(row) * 0.275))
+                    let to = Int(Double(h) * (0.30 + Double(row + 1) * 0.275))
                     XCTAssertGreaterThan(rowBright(from, to), 4, "\(deck.id) row \(row)")
                 }
                 XCTAssertEqual(rowBright(Int(Double(h) * 0.87), h), 0, deck.id)

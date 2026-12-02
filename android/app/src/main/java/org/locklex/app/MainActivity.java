@@ -25,12 +25,16 @@ public final class MainActivity extends Activity {
     private Button save;
     private Deck draft;
     private String renderedDeckId;
-    private LocalDate renderedDate;
+    private List<Deck.Card> renderedCards;
     private Button enable, disable;
     private boolean busy;
     private static final int INK = Color.rgb(26, 42, 40), ACCENT = Color.rgb(31, 102, 86), PAPER = Color.rgb(244, 246, 242);
     @Override public void onCreate(Bundle state) {
         super.onCreate(state); prefs = getSharedPreferences("locklex", 0);
+        if (prefs.getBoolean("enabled", false) && !prefs.getBoolean("hourlyScheduleMigrated", false)) {
+            DailyWorker.start(getApplicationContext());
+            prefs.edit().putBoolean("hourlyScheduleMigrated", true).apply();
+        }
         ScrollView scroll = new ScrollView(this); LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL); int padding = dp(20); body.setPadding(padding, padding, padding, padding); body.setBackgroundColor(PAPER); scroll.setBackgroundColor(PAPER); scroll.addView(body); setContentView(scroll);
         TextView brand = label("LOCKLEX  /  A LITTLE EVERY DAY");
@@ -39,7 +43,7 @@ public final class MainActivity extends Activity {
         TextView title = label("Words to live with.");
         title.setTextSize(29); title.setTypeface(Typeface.create("serif", Typeface.NORMAL));
         add(body, title, 5);
-        TextView subtitle = label("Your daily vocabulary, at a glance.");
+        TextView subtitle = label("Two words at a glance.");
         subtitle.setTextSize(14); add(body, subtitle, 4);
 
         LinearLayout selection = new LinearLayout(this);
@@ -53,9 +57,9 @@ public final class MainActivity extends Activity {
         save = new Button(this); save.setText("Save selection"); save.setEnabled(false);
         styleButton(save, false); add(selection, save, 4);
 
-        enable = new Button(this); enable.setText("Apply & enable daily rotation"); enable.setEnabled(false);
+        enable = new Button(this); enable.setText("Apply & enable hourly rotation"); enable.setEnabled(false);
         styleButton(enable, true); add(body, enable, 10);
-        status = label(prefs.getBoolean("enabled", false) ? "Daily rotation enabled." : "Daily rotation is off.");
+        status = label(prefs.getBoolean("enabled", false) ? "Hourly rotation enabled." : "Hourly rotation is off.");
         status.setTextSize(14); add(body, status, 4);
 
         TextView heading = label("Today's lock screen");
@@ -65,9 +69,7 @@ public final class MainActivity extends Activity {
         preview.setContentDescription("Today's wallpaper preview");
         LinearLayout.LayoutParams previewParams = new LinearLayout.LayoutParams(-1, dp(440));
         previewParams.topMargin = dp(8); body.addView(preview, previewParams);
-        TextView hint = label("Preview only. Apply to update your lock screen.");
-        hint.setTextSize(13); add(body, hint, 6);
-        disable = new Button(this); disable.setText("Stop daily rotation");
+        disable = new Button(this); disable.setText("Stop hourly rotation");
         styleButton(disable, false); add(body, disable, 10);
         try { decks = Deck.all(this); } catch (Exception e) { status.setText(e.toString()); enable.setEnabled(false); return; }
         if (decks.isEmpty()) { status.setText("No decks available."); enable.setEnabled(false); return; }
@@ -103,7 +105,7 @@ public final class MainActivity extends Activity {
                 try {
                     Wallpaper.apply(getApplicationContext(), Deck.selected(getApplicationContext()));
                     prefs.edit().putBoolean("enabled", true).apply(); DailyWorker.start(getApplicationContext());
-                    runOnUiThread(() -> finished("Daily rotation enabled. Android may delay updates to save battery."));
+                    runOnUiThread(() -> finished("Hourly rotation enabled. Android may delay updates to save battery."));
                 } catch (Exception e) {
                     Log.e("LockLex", "Wallpaper application failed", e);
                     runOnUiThread(() -> finished("Could not apply wallpaper: " + e));
@@ -112,7 +114,7 @@ public final class MainActivity extends Activity {
         });
         disable.setOnClickListener(v -> {
             if (busy) return;
-            prefs.edit().putBoolean("enabled", false).apply(); DailyWorker.stop(this); status.setText("Daily rotation stopped. Existing wallpaper is unchanged.");
+            prefs.edit().putBoolean("enabled", false).apply(); DailyWorker.stop(this); status.setText("Hourly rotation stopped. Existing wallpaper is unchanged.");
         });
     }
     @Override protected void onResume() {
@@ -120,14 +122,15 @@ public final class MainActivity extends Activity {
         if (preview != null && draft != null) updateDraft(draft);
     }
     @Override protected void onDestroy() { executor.shutdown(); super.onDestroy(); }
-    private void finished(String message) { busy = false; status.setText(message); language.setEnabled(true); level.setEnabled(true); disable.setEnabled(true); refreshSelectionStatus(); }
+    private void finished(String message) { busy = false; status.setText(message); language.setEnabled(true); level.setEnabled(true); disable.setEnabled(true); if (draft != null) updateDraft(draft); else refreshSelectionStatus(); }
     private void updateDraft(Deck deck) {
         draft = deck;
         LocalDate today = LocalDate.now();
-        if (!deck.id.equals(renderedDeckId) || !today.equals(renderedDate)) {
-            preview.setImageBitmap(Wallpaper.render(this, deck, today));
+        List<Deck.Card> pair = deck.preview(this, today);
+        if (!deck.id.equals(renderedDeckId) || !pair.equals(renderedCards)) {
+            preview.setImageBitmap(Wallpaper.render(this, deck, pair));
             renderedDeckId = deck.id;
-            renderedDate = today;
+            renderedCards = pair;
         }
         refreshSelectionStatus();
     }

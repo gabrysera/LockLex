@@ -16,7 +16,7 @@ On Android, transfer the APK and open it in Files, allow installation from that 
 
 The matrix runs Android 11 (API 30) and Android 15 (API 35) with JDK 17, Gradle 8.9 and Android SDK 35. Instrumentation exercises:
 
-- Bundled Georgian deck, thirty-day rotation and selection fallback.
+- Bundled decks, two-card fallback rotation, random pairs and selection fallback.
 - Wallpaper rendering, visible text pixels and distinct daily images.
 - Packaged launcher icon.
 - App launch, selectors and preview.
@@ -40,4 +40,4 @@ Instrumentation changes the test device's lock-screen wallpaper and LockLex pref
 
 ## Physical-device gate
 
-Install the debug APK on a real Android phone; confirm all ten words appear before authentication on a PIN-protected lock screen, not only in the preview. Verify home wallpaper is unchanged, check clock/notification/cropping behavior, observe unattended rotation across a day change, reboot and battery restrictions, then disable scheduling. API 26 minimum support and OEM-specific behavior are not established by the current emulator matrix.
+Install the debug APK on a real Android phone; confirm both cards appear before authentication on a PIN-protected lock screen, not only in the preview. Verify home wallpaper is unchanged, check clock/notification/cropping behavior, observe unattended rotation across an hourly refresh, reboot and battery restrictions, then disable scheduling. API 26 minimum support and OEM-specific behavior are not established by the current emulator matrix.

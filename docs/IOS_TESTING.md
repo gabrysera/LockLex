@@ -15,7 +15,7 @@ Download **locklex-ios-simulator** from the workflow run's artifacts. It include
 ## Automated coverage
 
 - Bundled Georgian Level 1 JSON, 30-card deck.
-- Thirty days of rotation; no adjacent overlap for the starter deck; all cards appear in each three-day cycle.
+- Two-card fallback rotation and random refreshes that avoid the exact previous pair.
 - Local civil dates across daylight saving time.
 - Selected deck and fallback.
 - Wallpaper PNG dimensions, visible pixels, decodability and changes across days at SE, iPhone 13 and Pro Max proportions.
@@ -46,7 +46,7 @@ Simulator tests do not prove that a personal automation runs while a phone is lo
 1. Install a signed build; open LockLex and verify the preview.
 2. Create a Shortcuts automation that calls Get Daily Wallpaper and then Set Wallpaper Photo for the lock screen only; choose Run Immediately and disable previews if available.
 3. Test manual execution, then schedule it a few minutes ahead and lock the device. Check that the wallpaper changes without opening LockLex, without a prompt, and without changing the home screen.
-4. Repeat after the date changes, in airplane mode, after reboot (including after first unlock), and with a different clock/notification layout. Verify readable Georgian glyphs and that all ten cards fit.
+4. Repeat after the date changes, in airplane mode, after reboot (including after first unlock), and with a different clock/notification layout. Verify readable Georgian glyphs and that both cards fit.
 5. With a passcode enabled, wake the locked phone without authenticating (avoid Face ID or Touch ID) and verify that the vocabulary is readable on the lock screen. Opening the numeric passcode keypad may obscure it; that protected system interface is not controlled by LockLex.
 6. Disable the automation and confirm no future update occurs.
 

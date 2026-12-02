@@ -21,12 +21,41 @@ final class Deck {
             cards.add(new Card(c.getString("id"), c.getString("front"), c.getString("back"), c.optString("reading", "")));
         }
     }
+    static final int CARDS_PER_WALLPAPER = 2;
+    private String pairKey() { return "randomPair." + id; }
+    List<Card> lastPair(Context context) {
+        String stored = context.getSharedPreferences("locklex", 0).getString(pairKey(), "");
+        List<Card> result = new ArrayList<>();
+        for (String cardId : stored.split("\\n")) {
+            for (Card card : cards) if (card.id().equals(cardId)) { result.add(card); break; }
+        }
+        return result.size() == Math.min(CARDS_PER_WALLPAPER, cards.size()) &&
+            new HashSet<>(result).size() == result.size() ? result : Collections.emptyList();
+    }
+    List<Card> randomPair(List<Card> previous) {
+        List<Card> shuffled = new ArrayList<>(cards);
+        List<Card> result;
+        do {
+            Collections.shuffle(shuffled);
+            result = new ArrayList<>(shuffled.subList(0, Math.min(CARDS_PER_WALLPAPER, cards.size())));
+        } while (cards.size() > CARDS_PER_WALLPAPER && new HashSet<>(result).equals(new HashSet<>(previous)));
+        return result;
+    }
+    void remember(Context context, List<Card> pair) {
+        List<String> ids = new ArrayList<>();
+        for (Card card : pair) ids.add(card.id());
+        context.getSharedPreferences("locklex", 0).edit().putString(pairKey(), String.join("\n", ids)).apply();
+    }
+    List<Card> preview(Context context, LocalDate date) {
+        List<Card> last = lastPair(context);
+        return last.isEmpty() ? daily(date) : last;
+    }
     List<Card> daily(LocalDate date) {
         List<Card> result = new ArrayList<>();
         if (cards.isEmpty()) return result;
-        int batches = (cards.size() + 9) / 10;
-        int start = (int) Math.floorMod(date.toEpochDay(), (long)batches) * 10;
-        for (int i = 0; i < Math.min(10, cards.size()); i++) result.add(cards.get((start + i) % cards.size()));
+        int batches = (cards.size() + 1) / CARDS_PER_WALLPAPER;
+        int start = (int) Math.floorMod(date.toEpochDay(), (long)batches) * CARDS_PER_WALLPAPER;
+        for (int i = 0; i < Math.min(CARDS_PER_WALLPAPER, cards.size()); i++) result.add(cards.get((start + i) % cards.size()));
         return result;
     }
     static List<Deck> all(Context context) throws Exception {

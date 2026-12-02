@@ -69,12 +69,12 @@ public class LockLexInstrumentedTest {
         for (int day = 0; day < 30; day++) {
             LocalDate date = DATE.plusDays(day);
             List<Deck.Card> today = deck.daily(date);
-            assertEquals(10, today.size());
-            assertEquals(10, ids(today).size());
+            assertEquals(2, today.size());
+            assertEquals(2, ids(today).size());
             assertEquals(today, deck.daily(date));
-            assertEquals(today, deck.daily(date.plusDays(3)));
+            assertEquals(today, deck.daily(date.plusDays(15)));
             Set<String> cycle = new HashSet<>();
-            for (int offset = 0; offset < 3; offset++) cycle.addAll(ids(deck.daily(date.plusDays(offset))));
+            for (int offset = 0; offset < 15; offset++) cycle.addAll(ids(deck.daily(date.plusDays(offset))));
             assertEquals(ids(deck.cards), cycle);
         }
         context.getSharedPreferences("locklex", 0).edit().putString("deckID", "unknown").commit();
@@ -92,9 +92,9 @@ public class LockLexInstrumentedTest {
             assertEquals(level, deck.level);
             assertEquals(30, deck.cards.size());
             Set<String> cycle = new HashSet<>();
-            for (int day = 0; day < 3; day++) {
+            for (int day = 0; day < 15; day++) {
                 List<Deck.Card> cards = deck.daily(DATE.plusDays(day));
-                assertEquals(10, cards.size());
+                assertEquals(2, cards.size());
                 cycle.addAll(ids(cards));
                 Bitmap image = Wallpaper.render(context, deck, DATE.plusDays(day));
                 try {
@@ -106,7 +106,7 @@ public class LockLexInstrumentedTest {
                 }
             }
             assertEquals(ids(deck.cards), cycle);
-            assertEquals(deck.daily(DATE), deck.daily(DATE.plusDays(3)));
+            assertEquals(deck.daily(DATE), deck.daily(DATE.plusDays(15)));
         }
     }
 
@@ -137,6 +137,22 @@ public class LockLexInstrumentedTest {
             }
         } finally {
             if (first != null) first.recycle();
+        }
+    }
+
+    @Test public void randomPairsNeverRepeatImmediately() throws Exception {
+        for (Deck deck : Deck.all(context)) {
+            List<Deck.Card> previous = java.util.Collections.emptyList();
+            for (int i = 0; i < 100; i++) {
+                List<Deck.Card> pair = deck.randomPair(previous);
+                assertEquals(2, pair.size());
+                assertEquals(2, ids(pair).size());
+                assertTrue(deck.cards.containsAll(pair));
+                assertNotEquals(ids(previous), ids(pair));
+                deck.remember(context, pair);
+                assertEquals(pair, deck.preview(context, DATE));
+                previous = pair;
+            }
         }
     }
 
@@ -172,18 +188,18 @@ public class LockLexInstrumentedTest {
                 View image = find(root, v -> v instanceof ImageView && ((ImageView)v).getDrawable() != null);
                 View language = find(root, v -> v instanceof Spinner && "Georgian".equals(((Spinner)v).getSelectedItem()));
                 View level = find(root, v -> v instanceof Spinner && "Level 1".equals(((Spinner)v).getSelectedItem()));
-                View apply = find(root, v -> v instanceof Button && "Apply & enable daily rotation".contentEquals(((Button)v).getText()));
+                View apply = find(root, v -> v instanceof Button && "Apply & enable hourly rotation".contentEquals(((Button)v).getText()));
                 return image != null && language != null && level != null && apply != null && apply.isEnabled()
                     && hasText(root, "Active: Georgian — Level 1\nSelection saved.");
             }, "Initial preview and selectors");
-            click(scenario, "Apply & enable daily rotation");
+            click(scenario, "Apply & enable hourly rotation");
             // WallpaperManager involves a separate system service; slow CI emulators may take
             // longer than ordinary UI operations. Fail immediately on a real application error.
             awaitUi(scenario, root -> {
                 View failure = find(root, v -> v instanceof TextView && ((TextView)v).getText().toString().startsWith("Could not apply wallpaper:"));
                 if (failure != null) fail(((TextView)failure).getText().toString());
-                return hasText(root, "Daily rotation enabled. Android may delay updates to save battery.")
-                    || hasText(root, "Daily rotation enabled.");
+                return hasText(root, "Hourly rotation enabled. Android may delay updates to save battery.")
+                    || hasText(root, "Hourly rotation enabled.");
             }, "Enable succeeded", 90000);
             assertTrue(context.getSharedPreferences("locklex", 0).getBoolean("enabled", false));
             assertEquals("Home wallpaper must not change", homeBefore, manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM));
@@ -192,9 +208,9 @@ public class LockLexInstrumentedTest {
             assertNotEquals("Lock wallpaper must change", lockBefore, lockAfter);
             awaitWork(true);
             scenario.recreate();
-            awaitUi(scenario, root -> hasText(root, "Daily rotation enabled."), "Enabled state survives recreation");
-            click(scenario, "Stop daily rotation");
-            awaitUi(scenario, root -> hasText(root, "Daily rotation stopped. Existing wallpaper is unchanged."), "Stop succeeded");
+            awaitUi(scenario, root -> hasText(root, "Hourly rotation enabled."), "Enabled state survives recreation");
+            click(scenario, "Stop hourly rotation");
+            awaitUi(scenario, root -> hasText(root, "Hourly rotation stopped. Existing wallpaper is unchanged."), "Stop succeeded");
             assertFalse(context.getSharedPreferences("locklex", 0).getBoolean("enabled", false));
             awaitWork(false);
             assertEquals(lockAfter, manager.getWallpaperId(WallpaperManager.FLAG_LOCK));
@@ -249,10 +265,10 @@ public class LockLexInstrumentedTest {
         for (int y = (int)(height * .87); y < height; y += 8) {
             for (int x = 0; x < image.getWidth(); x += 8) assertEquals(background, image.getPixel(x, y));
         }
-        for (int row = 0; row < 10; row++) {
+        for (int row = 0; row < 2; row++) {
             int bright = 0;
-            int start = (int)(height * (.30 + row * .055));
-            int end = (int)(height * (.30 + (row + 1) * .055));
+            int start = (int)(height * (.30 + row * .275));
+            int end = (int)(height * (.30 + (row + 1) * .275));
             for (int y = start; y < end; y += 4) for (int x = 0; x < image.getWidth(); x += 4) {
                 int pixel = image.getPixel(x, y);
                 if (Color.red(pixel) > 100 && Color.green(pixel) > 100 && Color.blue(pixel) > 100) bright++;

@@ -39,7 +39,7 @@ struct ContentView: View {
                                 .font(.caption.weight(.semibold)).tracking(2).foregroundStyle(accent)
                             Text("Words to live with.")
                                 .font(.system(.title, design: .serif).weight(.semibold))
-                            Text(dailySetupConfirmed ? "Your daily vocabulary, at a glance." : "Choose a deck and make your lock screen a daily lesson.")
+                            Text(dailySetupConfirmed ? "Two words at a glance." : "Choose a deck and make your lock screen a daily lesson.")
                                 .font(.subheadline).foregroundStyle(.secondary)
                         }
                         VStack(alignment: .leading, spacing: 8) {
@@ -93,13 +93,13 @@ struct ContentView: View {
                         .disabled(hasChanges)
                         .accessibilityIdentifier("applyWallpaperNow")
                         HStack(alignment: .firstTextBaseline) {
-                            Text("Today's lock screen").font(.headline)
+                            Text("Lock screen preview").font(.headline)
                             Spacer()
                             Text(date, format: .dateTime.month(.abbreviated).day())
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         Button { previewOpen = true } label: {
-                            Image(uiImage: Wallpaper.render(selected, date: date))
+                            Image(uiImage: Wallpaper.render(selected, date: date, cards: selected.previewCards(on: date)))
                                 .resizable().scaledToFit().frame(maxHeight: 460)
                                 .clipShape(RoundedRectangle(cornerRadius: 26))
                                 .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(.white.opacity(0.10), lineWidth: 1))
@@ -112,7 +112,7 @@ struct ContentView: View {
                         .accessibilityLabel("Today's wallpaper preview")
                         .accessibilityIdentifier("wallpaperPreview")
                         .fullScreenCover(isPresented: $previewOpen) {
-                            MockLockScreen(image: Wallpaper.render(selected, date: date))
+                            MockLockScreen(image: Wallpaper.render(selected, date: date, cards: selected.previewCards(on: date)))
                         }
                     } else { Text(error ?? "No decks available.") }
                 }.padding(20)
@@ -234,9 +234,9 @@ private struct ShortcutSetupView: View {
                     Image(systemName: shortcutTested ? "calendar.badge.clock" : "lock.iphone")
                         .font(.system(size: 44)).foregroundStyle(Color.accentColor)
                         .accessibilityHidden(true)
-                    Text(shortcutTested ? "Make it daily" : "Enable your lock screen")
+                    Text(shortcutTested ? "Schedule updates" : "Enable your lock screen")
                         .font(.largeTitle.bold())
-                    Text(shortcutTested ? "Set a daily time once. Your saved vocabulary will then update automatically." : "Install the ready-made shortcut and allow Apple to change your lock screen.")
+                    Text(shortcutTested ? "Choose when Shortcuts should refresh your vocabulary. Each run selects two random cards." : "Install the ready-made shortcut and allow Apple to change your lock screen.")
                         .foregroundStyle(.secondary)
                     if !shortcutTested {
                         if WallpaperShortcut.installURL != nil {
@@ -263,11 +263,11 @@ private struct ShortcutSetupView: View {
                             Text("Approve the shared daily automation and return here.")
                                 .font(.subheadline)
                         } else {
-                            Text("In Shortcuts → Automation → + → Time of Day, choose a daily time and Run Immediately. Select LockLex (or Run Shortcut → LockLex). Save.")
+                            Text("In Shortcuts → Automation → + → Time of Day, choose a time and Run Immediately. Select LockLex. Add one daily trigger per desired hour.")
                                 .font(.subheadline)
                             Button("Open Shortcuts", action: onOpen).buttonStyle(.borderedProminent)
                         }
-                        Button("Done — daily updates enabled", action: onConfirm)
+                        Button("Done — updates enabled", action: onConfirm)
                             .buttonStyle(.borderedProminent).controlSize(.large)
                             .accessibilityIdentifier("finishDailySetup")
                     }

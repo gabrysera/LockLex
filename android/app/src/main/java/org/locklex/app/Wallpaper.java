@@ -11,6 +11,9 @@ import java.util.List;
 
 final class Wallpaper {
     static Bitmap render(Context context, Deck deck, LocalDate date) {
+        return render(context, deck, deck.daily(date));
+    }
+    static Bitmap render(Context context, Deck deck, List<Deck.Card> cards) {
         DisplayMetrics m = context.getResources().getDisplayMetrics();
         int w = 1080, h = Math.round(w * Math.max(1.8f, (float)m.heightPixels / Math.max(1, m.widthPixels)));
         Bitmap bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
@@ -21,7 +24,6 @@ final class Wallpaper {
         Typeface normal = Typeface.create("sans-serif", Typeface.NORMAL);
         Typeface medium = Typeface.create("sans-serif-medium", Typeface.NORMAL);
         float left = w * .085f, usable = w - left * 2, top = h * .30f;
-        List<Deck.Card> cards = deck.daily(date);
         float row = h * .55f / Math.max(cards.size(), 1);
         draw(canvas, paint, deck.language.toUpperCase(java.util.Locale.ROOT) + "  /  LEVEL " + deck.level,
             left, top - 60, usable * .68f, 30, secondary, medium, false);
@@ -30,11 +32,11 @@ final class Wallpaper {
         rule(canvas, paint, left, top - 14, usable, separator);
         for (int i = 0; i < cards.size(); i++) {
             Deck.Card c = cards.get(i); float y = top + i * row;
-            draw(canvas, paint, c.front(), left, y + row * .04f, usable,
-                Math.min(54, row * .43f), primary, medium, false);
+            draw(canvas, paint, c.front(), left, y + row * .13f, usable,
+                Math.min(88, row * .22f), primary, medium, false);
             String translation = c.reading().isEmpty() ? c.back() : c.reading() + "  ·  " + c.back();
-            draw(canvas, paint, translation, left, y + row * .53f, usable,
-                Math.min(36, row * .31f), secondary, normal, false);
+            draw(canvas, paint, translation, left, y + row * .39f, usable,
+                Math.min(54, row * .14f), secondary, normal, false);
             if (i < cards.size() - 1) rule(canvas, paint, left, y + row - 4, usable, separator);
         }
         return bitmap;
@@ -50,15 +52,17 @@ final class Wallpaper {
         while (paint.measureText(s) > maxWidth && paint.getTextSize() > 12) paint.setTextSize(paint.getTextSize() - 1);
         canvas.drawText(s, rightAligned ? x + maxWidth - paint.measureText(s) : x, y - paint.ascent(), paint);
     }
-    static void apply(Context context, Deck deck) throws Exception {
+    static synchronized void apply(Context context, Deck deck) throws Exception {
         WallpaperManager manager = WallpaperManager.getInstance(context);
         if (!manager.isWallpaperSupported() || !manager.isSetWallpaperAllowed()) throw new IllegalStateException("Wallpaper changes are not allowed on this device");
-        Bitmap bitmap = render(context, deck, LocalDate.now());
+        List<Deck.Card> pair = deck.randomPair(deck.lastPair(context));
+        Bitmap bitmap = render(context, deck, pair);
         long start = SystemClock.elapsedRealtime();
         try {
             Log.i("LockLex", "Applying lock wallpaper for " + deck.id);
             int id = manager.setBitmap(bitmap, null, false, WallpaperManager.FLAG_LOCK);
             if (id <= 0) throw new java.io.IOException("Wallpaper service did not return a valid wallpaper ID: " + id);
+            deck.remember(context, pair);
             Log.i("LockLex", "Lock wallpaper set: id=" + id + ", elapsedMs=" + (SystemClock.elapsedRealtime() - start));
         } finally { bitmap.recycle(); }
     }

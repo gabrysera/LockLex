@@ -15,9 +15,9 @@ public final class DailyWorker extends Worker {
         catch (Exception e) { return getRunAttemptCount() < 3 ? Result.retry() : Result.failure(); }
     }
     static void start(Context context) {
-        PeriodicWorkRequest work = new PeriodicWorkRequest.Builder(DailyWorker.class, 24, TimeUnit.HOURS)
-            .setInitialDelay(24, TimeUnit.HOURS).build();
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(NAME, ExistingPeriodicWorkPolicy.KEEP, work);
+        PeriodicWorkRequest work = new PeriodicWorkRequest.Builder(DailyWorker.class, 1, TimeUnit.HOURS)
+            .setInitialDelay(1, TimeUnit.HOURS).build();
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(NAME, ExistingPeriodicWorkPolicy.UPDATE, work);
     }
     static void stop(Context context) { WorkManager.getInstance(context).cancelUniqueWork(NAME); }
 }

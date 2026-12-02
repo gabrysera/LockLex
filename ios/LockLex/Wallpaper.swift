@@ -2,7 +2,7 @@ import UIKit
 
 @MainActor enum Wallpaper {
     // Keep the clock area and bottom lock-screen controls clear.
-    static func render(_ deck: Deck, date: Date = Date(), screenSize: CGSize = UIScreen.main.bounds.size) -> UIImage {
+    static func render(_ deck: Deck, date: Date = Date(), screenSize: CGSize = UIScreen.main.bounds.size, cards overrideCards: [Card]? = nil) -> UIImage {
         let width: CGFloat = 1080
         let height = width * max(screenSize.height / max(screenSize.width, 1), 1.8)
         let size = CGSize(width: width, height: height)
@@ -16,7 +16,7 @@ import UIKit
             let separator = UIColor(red: 42/255, green: 54/255, blue: 60/255, alpha: 1)
             background.setFill()
             context.fill(CGRect(origin: .zero, size: size))
-            let cards = deck.dailyCards(on: date)
+            let cards = overrideCards ?? deck.dailyCards(on: date)
             let left = width * 0.085
             let usable = width - 2 * left
             let top = height * 0.30
@@ -51,11 +51,11 @@ import UIKit
 
             for (i, card) in cards.enumerated() {
                 let y = top + CGFloat(i) * rowHeight
-                draw(card.front, x: left, y: y + rowHeight * 0.04, maxWidth: usable,
-                     fontSize: min(54, rowHeight * 0.43), weight: .semibold, color: primary)
+                draw(card.front, x: left, y: y + rowHeight * 0.13, maxWidth: usable,
+                     fontSize: min(88, rowHeight * 0.22), weight: .semibold, color: primary)
                 let translation = [card.reading ?? "", card.back].filter { !$0.isEmpty }.joined(separator: "  ·  ")
-                draw(translation, x: left, y: y + rowHeight * 0.53, maxWidth: usable,
-                     fontSize: min(36, rowHeight * 0.31), weight: .regular, color: secondary)
+                draw(translation, x: left, y: y + rowHeight * 0.39, maxWidth: usable,
+                     fontSize: min(54, rowHeight * 0.14), weight: .regular, color: secondary)
                 if i < cards.count - 1 { rule(y + rowHeight - 4) }
             }
         }
