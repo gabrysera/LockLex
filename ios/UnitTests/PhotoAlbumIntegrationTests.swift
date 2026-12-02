@@ -18,6 +18,10 @@ final class PhotoAlbumIntegrationTests: XCTestCase {
         let albumID = try await publisher.publish(solo)
         let initial = try assetIDs(in: albumID)
         XCTAssertEqual(initial.count, 1)
+        let screen = Wallpaper.nativePixelSize
+        let photos = PHAsset.fetchAssets(withLocalIdentifiers: Array(initial), options: nil)
+        XCTAssertEqual(photos.firstObject?.pixelWidth, Int(screen.width))
+        XCTAssertEqual(photos.firstObject?.pixelHeight, Int(screen.height))
 
         let changedID = try await publisher.publish(trio)
         XCTAssertEqual(changedID, albumID)

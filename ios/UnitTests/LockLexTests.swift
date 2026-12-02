@@ -43,25 +43,26 @@ final class LockLexTests: XCTestCase {
 
     @MainActor func testBundledDeckWallpaperLayout() throws {
         let sizes: [(String, CGSize)] = [
-            ("SE", CGSize(width: 375, height: 667)),
-            ("13", CGSize(width: 390, height: 844)),
-            ("Max", CGSize(width: 430, height: 932))
+            ("SE", CGSize(width: 750, height: 1334)),
+            ("13", CGSize(width: 1170, height: 2532)),
+            ("15", CGSize(width: 1179, height: 2556)),
+            ("Max", CGSize(width: 1320, height: 2868))
         ]
         for deck in try Deck.bundled() {
             let pairs = deck.wallpaperPairs()
             for (name, size) in sizes {
                 var previous: Data?
                 for (index, pair) in pairs.prefix(3).enumerated() {
-                    let image = Wallpaper.render(deck, cards: pair, screenSize: size)
+                    let image = Wallpaper.render(deck, cards: pair, pixelSize: size)
                     let cg = try XCTUnwrap(image.cgImage)
-                    XCTAssertEqual(cg.width, 1080)
-                    XCTAssertLessThanOrEqual(abs(cg.height - Int((1080 * max(size.height / size.width, 1.8)).rounded())), 1)
+                    XCTAssertEqual(cg.width, Int(size.width))
+                    XCTAssertEqual(cg.height, Int(size.height))
                     let png = try XCTUnwrap(image.pngData())
-                    XCTAssertGreaterThan(png.count, 10000)
+                    XCTAssertGreaterThan(png.count, 3000)
                     XCTAssertNotNil(UIImage(data: png))
                     if let previous { XCTAssertNotEqual(previous, png) }
                     previous = png
-                    let w = 108, h = 234
+                    let w = 108, h = Int((CGFloat(w) * size.height / size.width).rounded())
                     var pixels = [UInt8](repeating: 0, count: w * h * 4)
                     XCTAssertTrue(pixels.withUnsafeMutableBytes { buffer -> Bool in
                         guard let context = CGContext(data: buffer.baseAddress, width: w, height: h,

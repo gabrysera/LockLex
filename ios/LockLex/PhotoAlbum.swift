@@ -68,17 +68,17 @@ enum AlbumError: LocalizedError {
 
         var saved = state
         let existing = collection(saved.albumID)
-        let screen = UIScreen.main.bounds.size
-        let signature = deck.contentSignature + ":\(screen.width)x\(screen.height)"
+        let screen = Wallpaper.nativePixelSize
+        let signature = deck.contentSignature + ":" + Wallpaper.layoutVersion + ":\(Int(screen.width))x\(Int(screen.height))"
         let cache = saved.caches[deck.id]
-        let reusable = cache?.signature == signature ? fetchAssets(cache?.assetIDs ?? []) : []
+        let reusable = cache?.signature == signature ? fetchAssets(cache?.assetIDs ?? []).filter { $0.pixelWidth == Int(screen.width) && $0.pixelHeight == Int(screen.height) } : []
         let useCache = cache?.signature == signature && !reusable.isEmpty && reusable.count == (cache?.assetIDs.count ?? 0)
         let images: [Data]
         if useCache {
             images = []
         } else {
             images = try deck.wallpaperPairs().map { pair in
-                guard let data = Wallpaper.render(deck, cards: pair).pngData() else { throw AlbumError.render }
+                guard let data = Wallpaper.render(deck, cards: pair, pixelSize: screen).pngData() else { throw AlbumError.render }
                 return data
             }
         }
