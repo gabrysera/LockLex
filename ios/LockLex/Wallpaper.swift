@@ -2,7 +2,7 @@ import UIKit
 
 @MainActor enum Wallpaper {
     // Keep the clock area and bottom lock-screen controls clear.
-    static func render(_ deck: Deck, date: Date = Date(), screenSize: CGSize = UIScreen.main.bounds.size, cards overrideCards: [Card]? = nil) -> UIImage {
+    static func render(_ deck: Deck, cards: [Card], screenSize: CGSize = UIScreen.main.bounds.size) -> UIImage {
         let width: CGFloat = 1080
         let height = width * max(screenSize.height / max(screenSize.width, 1), 1.8)
         let size = CGSize(width: width, height: height)
@@ -16,7 +16,6 @@ import UIKit
             let separator = UIColor(red: 42/255, green: 54/255, blue: 60/255, alpha: 1)
             background.setFill()
             context.fill(CGRect(origin: .zero, size: size))
-            let cards = overrideCards ?? deck.dailyCards(on: date)
             let left = width * 0.085
             let usable = width - 2 * left
             let top = height * 0.30

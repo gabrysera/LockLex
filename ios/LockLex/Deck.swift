@@ -18,47 +18,23 @@ struct Deck: Codable, Identifiable {
     let cards: [Card]
 
     static let cardsPerWallpaper = 2
-    private var pairKey: String { "locklex.randomPair." + id }
 
-    func randomCards(excluding previous: [Card] = []) -> [Card] {
-        let old = Set(previous.map(\.id))
-        var pair = Array(cards.shuffled().prefix(Self.cardsPerWallpaper))
-        while cards.count > Self.cardsPerWallpaper && Set(pair.map(\.id)) == old {
-            pair = Array(cards.shuffled().prefix(Self.cardsPerWallpaper))
+    // Randomly partition the entire deck; every card is represented in the album.
+    func wallpaperPairs() -> [[Card]] {
+        let shuffled = cards.shuffled()
+        return stride(from: 0, to: shuffled.count, by: Self.cardsPerWallpaper).map { i in
+            var pair = Array(shuffled[i..<min(i + Self.cardsPerWallpaper, shuffled.count)])
+            if pair.count == 1 && shuffled.count > 1 { pair.append(shuffled[0]) }
+            return pair
         }
-        return pair
     }
 
-    func lastPair(defaults: UserDefaults = .standard) -> [Card] {
-        let ids = defaults.stringArray(forKey: pairKey) ?? []
-        let result = ids.compactMap { id in cards.first { $0.id == id } }
-        return result.count == min(Self.cardsPerWallpaper, cards.count) && Set(result.map(\.id)).count == result.count ? result : []
-    }
-
-    func remember(_ pair: [Card], defaults: UserDefaults = .standard) {
-        defaults.set(pair.map(\.id), forKey: pairKey)
-    }
-
-    func previewCards(on date: Date = Date(), defaults: UserDefaults = .standard) -> [Card] {
-        let pair = lastPair(defaults: defaults)
-        return pair.isEmpty ? dailyCards(on: date) : pair
-    }
-
-    // Deterministic preview fallback before the first refresh.
-    // Use the local civil date, not elapsed hours, so DST does not shift the deck.
-    func dailyCards(on date: Date = Date(), timeZone: TimeZone = .current) -> [Card] {
-        guard !cards.isEmpty else { return [] }
-        var local = Calendar(identifier: .gregorian)
-        local.timeZone = timeZone
-        let components = local.dateComponents([.year, .month, .day], from: date)
-        var utc = Calendar(identifier: .gregorian)
-        utc.timeZone = TimeZone(secondsFromGMT: 0)!
-        let midnight = utc.date(from: components)!
-        let day = Int(floor(midnight.timeIntervalSince1970 / 86400))
-        let count = (cards.count + 1) / Self.cardsPerWallpaper
-        let batch = ((day % count) + count) % count
-        let start = batch * Self.cardsPerWallpaper
-        return (0..<min(Self.cardsPerWallpaper, cards.count)).map { cards[(start + $0) % cards.count] }
+    // Include the vocabulary content so a changed deck invalidates its cached images.
+    var contentSignature: String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        let encoded = (try? encoder.encode(cards))?.base64EncodedString() ?? ""
+        return "album-layout-v1:" + id + ":" + language + ":" + String(level) + ":" + encoded
     }
 
     static func bundled() throws -> [Deck] {

@@ -17,12 +17,14 @@ def validate(path):
             if member.is_absolute() or ".." in member.parts:
                 raise ValueError(f"Unsafe ZIP member: {name}")
         plist = plistlib.loads(archive.read(prefix + "Info.plist"))
-        if plist.get("CFBundleIdentifier") != "org.locklex.app":
+        if plist.get("CFBundleIdentifier") != "org.locklex.app.photos":
             raise ValueError("Unexpected bundle identifier")
         if plist.get("CFBundlePackageType") != "APPL":
             raise ValueError("Expected an application bundle")
         if "iPhoneOS" not in plist.get("CFBundleSupportedPlatforms", []):
             raise ValueError("Expected a physical-device build, not a simulator build")
+        if not plist.get("NSPhotoLibraryUsageDescription"):
+            raise ValueError("Missing Photos permission description")
         primary_icon = plist.get("CFBundleIcons", {}).get("CFBundlePrimaryIcon", {})
         if not primary_icon.get("CFBundleIconFiles") and not primary_icon.get("CFBundleIconName"):
             raise ValueError("Missing compiled app icon metadata")

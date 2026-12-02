@@ -34,7 +34,7 @@ jobs:
           cd ios
           xcodegen generate
           xcodebuild -list -project LockLex.xcodeproj
-      - name: Validate deck and portable rotation
+      - name: Validate deck and album pair generation
         run: |
           python3 tests/test_decks.py
           swiftc ios/LockLex/Deck.swift ios/Tests/main.swift -o /tmp/locklex-deck-test
@@ -76,7 +76,7 @@ jobs:
           SIM: ${{ steps.sim.outputs.udid }}
         run: |
           xcrun simctl install "$SIM" "$RUNNER_TEMP/locklex-derived/Build/Products/Debug-iphonesimulator/LockLex.app"
-          xcrun simctl launch "$SIM" org.locklex.app
+          xcrun simctl launch "$SIM" org.locklex.app.photos
           sleep 3
           xcrun simctl io "$SIM" screenshot "$RUNNER_TEMP/locklex-artifacts/main-screen.png"
       - name: Package simulator app

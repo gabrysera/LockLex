@@ -1,8 +1,8 @@
 # LockLex
 
-Learn a language every time you look at your locked phone — no unlocking required. LockLex turns a deck of vocabulary, short sentences and numbers into a full-screen lock-screen wallpaper, refreshing a random pair whenever the wallpaper updates. No widgets, accounts, ads, backend, or Anki installation required.
+Learn a language every time you look at your locked phone — no unlocking required. LockLex turns a deck of vocabulary, short sentences and numbers into a full-screen lock-screen wallpaper, showing two vocabulary cards at a time. No widgets, accounts, ads, backend, or Anki installation required.
 
-**Status:** early source prototype (0.1.0). Native phone builds and wallpaper automation have not yet been validated on physical devices.
+**Status:** early source prototype (0.1.0). This branch is the iOS Photo Shuffle experiment; physical-device album refresh behavior remains unverified.
 
 
 ## Contribute
@@ -34,11 +34,11 @@ Contributing code, language decks, testing or simply sharing the project is just
 ## MVP
 
 1. Open LockLex and select a language and level (Georgian Level 1 or Turkish Levels 1–2).
-2. Save your language and level to make them active for daily updates. Unsaved preview choices do not affect automation. Preview two cards, with original text, approximate pronunciation when available, and English meaning.
-3. Enable automatic lock-screen updates. Android applies the wallpaper directly; iOS requires a one-time Shortcuts automation.
-4. Each refresh randomly samples two distinct cards from the entire saved deck, excluding the exact previous pair. Earlier cards can recur. Previewing does not advance the selection.
+2. Choose a language and level, preview two cards and save your selection.
+3. Enable automatic lock-screen updates. Android applies the wallpaper directly; iOS creates a dedicated LockLex album and requires one-time Photo Shuffle selection in Settings.
+4. Android samples two random distinct cards per update. On iOS, randomly paired cards cover the entire deck (15 wallpapers for 30 cards), and iOS controls the shuffle order.
 
-Each deck contains 30 cards. Level 1 covers greetings, basic numbers and everyday expressions. Turkish Level 2 focuses on practical sentences with quantities, prices, times, ages and travel, with numbers written in words in both Turkish and English. Turkish uses its original Latin-based alphabet without a separate phonetic transcription. Before the first refresh, a date-based preview is shown. Pronunciations are approximate and the deck should be reviewed by a Georgian speaker before release.
+Each deck contains 30 cards. Level 1 covers greetings, basic numbers and everyday expressions. Turkish Level 2 focuses on practical sentences with quantities, prices, times, ages and travel, with numbers written in words in both Turkish and English. Turkish uses its original Latin-based alphabet without a separate phonetic transcription. The preview shows a sample pair. Pronunciations are approximate and the deck should be reviewed by a Georgian speaker before release.
 
 ## Build locally
 
@@ -53,10 +53,11 @@ Each deck contains 30 cards. Level 1 covers greetings, basic numbers and everyda
 ### iOS
 
 - **Try on your iPhone without a paid developer account:** download the unsigned IPA from the [iOS Actions workflow](https://github.com/gabrysera/LockLex/actions/workflows/ios.yml) and sign/install using a sideloading tool. See [installation instructions](docs/IOS_SIDELOADING.md). Real-device installation is not yet verified.
-- macOS, Xcode 15+ (or a hosted macOS build environment), XcodeGen, iOS 17+.
+- macOS, Xcode 15+ (or a hosted macOS build environment), XcodeGen, iOS 17.1+.
 - `cd ios && xcodegen generate` then open `LockLex.xcodeproj`. Select your signing team and change the placeholder bundle identifier if required. Run on a physical iPhone.
-- Save a deck and tap **Enable automatic updates**. Add the ready-made [LockLex shortcut](https://www.icloud.com/shortcuts/2c83105c3d344888b89c5f7a76a9613d), then tap **Apply wallpaper** and grant Apple's prompts. Set **Time of Day** automations in Shortcuts with **Run Immediately**, selecting LockLex. Add one daily trigger per desired hour; test one while locked first. On iOS 26 and older, Apple requires this one-time scheduling step; a shareable automation link is not configured yet. After setup the saved deck is used automatically at the scheduled time. **Apply wallpaper now** is optional for an immediate refresh. See [shortcut setup](docs/IOS_SHORTCUT.md) for technical instructions.
-- To stop rotation, disable/delete the automation in Shortcuts. iOS does not allow the app to silently set the system wallpaper itself. Action names/options and locked-device behavior must be checked on the actual iOS version.
+- Tap **Save selection** and grant full Photos access. LockLex generates a set of two-card wallpapers and creates a dedicated **LockLex** album. The app keeps the album identifier and reuses cached images when switching decks.
+- Once, open Settings → Wallpaper → Add New Wallpaper → Photo Shuffle → Album → LockLex → On Lock → Use Album. Apple controls the actual wallpaper and shuffle frequency. Future saves replace album membership; whether the existing Photo Shuffle selection automatically sees changed membership must be tested on a real iPhone.
+- Generated images remain in the Photos library even after they are removed from the album. LockLex does not delete photos from the library. See [Photo Shuffle setup](docs/IOS_PHOTOS.md).
 - The vocabulary is intended to be readable on the illuminated lock screen before authentication. The system passcode keypad may blur or cover the wallpaper; LockLex cannot modify the authentication interface. The wallpaper has generous clock and bottom margins, but notifications, cropping, different clock styles and device sizes can obscure cards. Tune on physical phones.
 
 ## App icon
@@ -68,12 +69,12 @@ Both platforms use the same artwork in [`icon.png`](icon.png). XcodeGen prepares
 ```
 decks/          Shared, versioned JSON decks (single source of truth)
 android/        Native Android app (Java, Canvas, WallpaperManager, WorkManager)
-ios/            Native SwiftUI app (UIKit renderer, App Intents, XcodeGen)
+ios/            Native SwiftUI app (UIKit renderer, PhotoKit, XcodeGen)
 docs/           Requirements and future Anki integration
 tests/          Deck data validation
 ```
 
-Native apps are used intentionally: wallpaper and scheduling are platform-specific. Both platforms consume the same deck format and randomly sample two distinct cards on refresh. No runtime network calls or user data collection. The code is original; no reference project was cloned.
+Native apps are used intentionally: wallpaper and scheduling are platform-specific. Both platforms consume the same deck format. iOS generates a randomized album; Android samples two cards per refresh. No runtime network calls or user data collection. The code is original; no reference project was cloned.
 
 ## Tests
 
@@ -83,21 +84,20 @@ swiftc ios/LockLex/Deck.swift ios/Tests/main.swift -o /tmp/locklex-deck-test
 /tmp/locklex-deck-test
 ```
 
-Run these from the repository root. For automated iOS compilation, XCTest, simulator screenshots and sample wallpapers, see [iOS testing](docs/IOS_TESTING.md) and the [Actions workflow](https://github.com/gabrysera/LockLex/actions/workflows/ios.yml). For automated Android APK/AAB builds and instrumented emulator tests, see [Android testing](docs/ANDROID_TESTING.md). Real-device wallpaper automation still needs verification.
+Run these from the repository root. For automated iOS compilation, XCTest, simulator screenshots and sample wallpapers, see [iOS testing](docs/IOS_TESTING.md) and the [Actions workflow](https://github.com/gabrysera/LockLex/actions/workflows/ios.yml). For automated Android APK/AAB builds and instrumented emulator tests, see [Android testing](docs/ANDROID_TESTING.md). Real-device Photo Shuffle behavior still needs verification.
 
 ## Roadmap
 
-- Verify device rendering and daily automation; handle background/locked execution failures.
+- Verify Photo Shuffle membership updates, lock-screen rendering and Android hourly rotation.
 - Review Georgian content and add more languages and levels through deck files.
 - Add local deck import (JSON/CSV), then optional Anki `.apkg` import. Native decks will remain fully usable without Anki.
 - Consider optional spaced repetition and Anki sync only after the minimal app works reliably. See [requirements](docs/REQUIREMENTS.md).
 
 ## References
 
-- [Git Wallpaper](https://github.com/lucasmarujo/git-android-wallpaper): reference for the App Intent → Shortcuts → wallpaper architecture, not copied code.
 - [Android WallpaperManager](https://developer.android.com/reference/android/app/WallpaperManager)
 - [Android WorkManager](https://developer.android.com/develop/background-work/background-tasks/persistent)
-- [Apple App Intents](https://developer.apple.com/documentation/appintents)
+- [Apple PhotoKit](https://developer.apple.com/documentation/photokit)
 
 ## License
 
