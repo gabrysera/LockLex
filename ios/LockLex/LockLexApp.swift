@@ -103,6 +103,12 @@ struct ContentView: View {
         }.tint(accent)
         .task {
             do {
+                #if DEBUG
+                if ProcessInfo.processInfo.arguments.contains("-LockLexResetAlbumUITest") {
+                    deckID = "ka-1"
+                    setupAlbumID = ""
+                }
+                #endif
                 decks = try Deck.bundled()
                 if !decks.contains(where: { $0.id == deckID }), let first = decks.first { deckID = first.id }
                 draftDeckID = deckID

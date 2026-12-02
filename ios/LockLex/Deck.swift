@@ -47,12 +47,4 @@ struct Deck: Codable, Identifiable {
         }
     }
 
-    static func selected(defaults: UserDefaults = .standard) throws -> Deck {
-        let decks = try bundled()
-        let id = defaults.string(forKey: "deckID")
-        guard let deck = decks.first(where: { $0.id == id }) ?? decks.first else {
-            throw NSError(domain: "LockLex", code: 1, userInfo: [NSLocalizedDescriptionKey: "No bundled decks found."])
-        }
-        return deck
-    }
 }

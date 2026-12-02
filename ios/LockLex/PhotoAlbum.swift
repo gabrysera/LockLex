@@ -72,7 +72,7 @@ enum AlbumError: LocalizedError {
         let signature = deck.contentSignature + ":\(screen.width)x\(screen.height)"
         let cache = saved.caches[deck.id]
         let reusable = cache?.signature == signature ? fetchAssets(cache?.assetIDs ?? []) : []
-        let useCache = cache?.signature == signature && !reusable.isEmpty && reusable.count == cache?.assetIDs.count
+        let useCache = cache?.signature == signature && !reusable.isEmpty && reusable.count == (cache?.assetIDs.count ?? 0)
         let images: [Data]
         if useCache {
             images = []
@@ -101,13 +101,14 @@ enum AlbumError: LocalizedError {
         var createdAlbumID: String?
         var createdAssetIDs: [String] = []
         var didRequest = false
+        let albumTitle = Self.title
         try await PHPhotoLibrary.shared().performChanges {
             let request: PHAssetCollectionChangeRequest
             if let existing {
                 guard let change = PHAssetCollectionChangeRequest(for: existing, assets: snapshot) else { return }
                 request = change
             } else {
-                request = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: Self.title)
+                request = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: albumTitle)
                 createdAlbumID = request.placeholderForCreatedAssetCollection.localIdentifier
             }
             didRequest = true

@@ -5,7 +5,7 @@ final class LockLexUITests: XCTestCase {
 
     func testPreviewAndAlbumSetup() {
         let app = XCUIApplication()
-        app.launchArguments = ["-LockLexAlbumUITest", "-photoSetupAlbumID", "", "-deckID", "ka-1"]
+        app.launchArguments = ["-LockLexAlbumUITest", "-LockLexResetAlbumUITest"]
         app.launch()
         let language = app.descendants(matching: .any).matching(identifier: "languagePicker").firstMatch
         let preview = app.descendants(matching: .any).matching(identifier: "wallpaperPreview").firstMatch
@@ -36,8 +36,9 @@ final class LockLexUITests: XCTestCase {
         language.tap()
         app.buttons["Turkish"].tap()
         save.tap()
-        XCTAssertTrue(app.staticTexts["Active: Turkish Level 1"].waitForExistence(timeout: 10) ||
-            app.descendants(matching: .any).matching(identifier: "activeDeck").firstMatch.label.contains("Turkish"))
+        let active = app.descendants(matching: .any).matching(identifier: "activeDeck").firstMatch
+        let changed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "Turkish"), object: active)
+        XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 10), .completed)
         XCTAssertFalse(app.staticTexts["Your album is ready"].exists)
     }
 }
